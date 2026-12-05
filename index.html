@@ -120,19 +120,19 @@ const L = {
 const MON={
  skitter:{name:'Skitterer',hp:1,rad:.21,speed:.6,dmg:1,reach:.5,pts:1,
   info:{en:'Shin height (0.3 m). Zigzags toward you on the floor. 1 HP: any hit kills it. Bites for 1 a second.',es:'Altura de canilla (0,3 m). Zigzaguea por el piso hacia ti. 1 de vida: cualquier golpe lo mata. Muerde 1 por segundo.'}},
- drifter:{name:'Drifter',hp:1,rad:.2,speed:.7,dmg:1,reach:.55,pts:2,fly:true,
+ drifter:{name:'Drifter',hp:1,rad:.2,speed:.7,dmg:1,reach:.55,pts:1,fly:true,
   info:{en:'Flies at head height (1.5 m), circling, then drifts into your face. 1 HP. Stings for 1 a second.',es:'Vuela a la altura de la cabeza (1,5 m), da vueltas y se te va a la cara. 1 de vida. Pica 1 por segundo.'}},
  spitter:{name:'Spitter',hp:2,rad:.22,speed:.5,dmg:1,reach:.6,pts:2,
   info:{en:'Keeps about 3 m away and spits slow green orbs (1 damage). Dodge them, or shoot or punch them. 2 HP.',es:'Se queda a unos 3 m y escupe orbes verdes lentos (1 de daño). Esquívalos, dispárales o golpéalos. 2 de vida.'}},
- lurker:{name:'Lurker',hp:2,rad:.25,speed:1.5,dmg:2,reach:.55,pts:3,
+ lurker:{name:'Lurker',hp:2,rad:.25,speed:1.5,dmg:2,reach:.55,pts:2,
   info:{en:'Waits hidden behind your furniture or by a wall, eyes faintly glowing. Springs at you fast if you come within 2 m, or after a while. 2 HP. Hits for 2.',es:'Espera escondido detrás de tus muebles o junto a una pared, con los ojos apenas brillando. Salta rápido si te acercas a menos de 2 m, o después de un rato. 2 de vida. Pega 2.'}},
- splitter:{name:'Splitter',hp:3,rad:.3,speed:.45,dmg:2,reach:.6,pts:3,
+ splitter:{name:'Splitter',hp:3,rad:.3,speed:.45,dmg:2,reach:.6,pts:4,
   info:{en:'A slow, wobbling blob. When it dies it splits into 3 Skitterers. 3 HP. Hits for 2.',es:'Una masa lenta y temblorosa. Al morir se divide en 3 Skitterers. 3 de vida. Pega 2.'}},
- shielder:{name:'Shielder',hp:4,rad:.25,speed:.4,dmg:2,reach:.7,pts:3,
+ shielder:{name:'Shielder',hp:4,rad:.25,speed:.4,dmg:2,reach:.7,pts:5,
   info:{en:'Holds a shield that blocks hits from the front. It turns slowly, so walk around it, or wait: it lowers the shield every few seconds. 4 HP. Hits for 2.',es:'Lleva un escudo que bloquea golpes de frente. Gira despacio: rodéalo, o espera, que baja el escudo cada pocos segundos. 4 de vida. Pega 2.'}},
- stilt:{name:'Stilt',hp:3,rad:.26,speed:.35,dmg:2,reach:.9,pts:3,
+ stilt:{name:'Stilt',hp:3,rad:.26,speed:.35,dmg:2,reach:.9,pts:2,
   info:{en:'2.3 m tall on four long legs, its body above your head. Slow. 3 HP. Strikes down for 2 from almost a metre away.',es:'2,3 m de alto sobre cuatro patas largas, con el cuerpo por encima de tu cabeza. Lento. 3 de vida. Golpea hacia abajo 2 desde casi un metro.'}},
- brute:{name:'Brute',hp:5,rad:.47,speed:.4,dmg:3,reach:.8,pts:5,
+ brute:{name:'Brute',hp:5,rad:.47,speed:.4,dmg:3,reach:.8,pts:3,
   info:{en:'About 1.1 m tall, horned and heavy. Comes from far away, slowly. 5 HP. Hits for 3.',es:'Unos 1,1 m, con cuernos y pesado. Viene de lejos, despacio. 5 de vida. Pega 3.'}}
 };
 const KINDS=Object.keys(MON);
@@ -147,7 +147,7 @@ function levelPlan(n){
  if(n===8) return [['spitter',2],['skitter',2]];
  if(n===9) return [['lurker',1],['shielder',1],['skitter',2]];
  const k=n-9; return [['skitter',2+k],['drifter',1+Math.floor(k/2)],['spitter',Math.ceil(k/2)],['lurker',1],['splitter',Math.floor(k/2)],['shielder',Math.ceil(k/3)],['stilt',Math.floor(k/3)],['brute',1+Math.floor(k/3),true]]; }
-const planText=p=>p.filter(e=>e[1]>0).map(e=>`${e[1]} ${MON[e[0]].name}${e[1]>1?'s':''}`).join(' + ');
+const planText=p=>p.filter(e=>e[1]>0).map(e=>`${e[1]}× ${MON[e[0]].name}`).join(' + ');
 
 // ---- start screen ----
 const setLang = l => { lang=l; store.set('mrh-lang',l); $('#lang-en').setAttribute('aria-pressed',l==='en'); $('#lang-es').setAttribute('aria-pressed',l==='es'); if(bReady)showBeast(bKind); };
@@ -214,20 +214,21 @@ scene.add(msg.m,hud.m); msg.m.visible=false; hud.m.visible=false;
 
 // ---- items ----
 const ITEMS={
- pulse:{name:'Pulse gun',slot:'hand',cost:0,desc:{en:'1 damage. Lands 0.75 s after you fire.',es:'1 de daño. Pega 0,75 s después de disparar.'}},
- katana:{name:'Katana',slot:'hand',cost:8,group:'weapons',desc:{en:'2 damage per slash. Swing fast.',es:'2 de daño por corte. Agita rápido.'}},
- rifle:{name:'Pulse rifle',slot:'hand',cost:10,group:'weapons',desc:{en:'4 damage, 2.5 s reload. Ring by your hand shows it.',es:'4 de daño, recarga de 2,5 s. Un aro junto a tu mano lo muestra.'}},
- plating:{name:'Plated suit',slot:'body',cost:6,group:'weapons',desc:{en:'Suit shield 5 to 8.',es:'Escudo del traje de 5 a 8.'}},
- quick:{name:'Quick charge',slot:'upgrade',cost:6,group:'upgrades',desc:{en:'Pulse gun cooldown 0.45 s to 0.3 s.',es:'Enfriamiento del pulso de 0,45 s a 0,3 s.'}},
- heavy:{name:'Heavy pulse',slot:'upgrade',cost:8,group:'upgrades',desc:{en:'Pulse gun damage 1 to 2.',es:'Daño del pulso de 1 a 2.'}},
- reload:{name:'Fast reload',slot:'upgrade',cost:6,group:'upgrades',needs:'rifle',desc:{en:'Pulse rifle reload 2.5 s to 1.6 s.',es:'Recarga del rifle de 2,5 s a 1,6 s.'}},
- strength:{name:'Suit strength',slot:'upgrade',cost:5,group:'upgrades',desc:{en:'Punches deal 2 instead of 1.',es:'Los golpes hacen 2 en vez de 1.'}},
- blast:{name:'Blast shield',slot:'perk',cost:8,group:'perks',desc:{en:'Absorbs one hit per mission and blows monsters 1 m back.',es:'Absorbe un golpe por misión y empuja a los monstruos 1 m.'}},
- timestop:{name:'Time stop',slot:'perk',cost:12,group:'perks',desc:{en:'Press A or X: monsters freeze for 1 s. 15 s cooldown.',es:'Pulsa A o X: los monstruos se congelan 1 s. 15 s de espera.'}}
+ pulse:{name:{en:'Pulse gun',es:'Pistola de pulso'},slot:'hand',cost:0,desc:{en:'1 damage. Lands 0.75 s after you fire.',es:'1 de daño. Pega 0,75 s después de disparar.'}},
+ katana:{name:{en:'Katana',es:'Katana'},slot:'hand',cost:6,group:'weapons',desc:{en:'2 damage per slash. Swing fast.',es:'2 de daño por corte. Agita rápido.'}},
+ rifle:{name:{en:'Pulse rifle',es:'Rifle de pulso'},slot:'hand',cost:10,group:'weapons',desc:{en:'4 damage, 2.5 s reload. Ring by your hand shows it.',es:'4 de daño, recarga de 2,5 s. Un aro junto a tu mano lo muestra.'}},
+ plating:{name:{en:'Plated suit',es:'Traje blindado'},slot:'body',cost:5,group:'weapons',desc:{en:'Suit shield 5 to 8.',es:'Escudo del traje de 5 a 8.'}},
+ quick:{name:{en:'Quick charge',es:'Carga rápida'},slot:'upgrade',cost:6,group:'upgrades',desc:{en:'Pulse gun cooldown 0.45 s to 0.3 s.',es:'Enfriamiento del pulso de 0,45 s a 0,3 s.'}},
+ heavy:{name:{en:'Heavy pulse',es:'Pulso pesado'},slot:'upgrade',cost:8,group:'upgrades',desc:{en:'Pulse gun damage 1 to 2.',es:'Daño del pulso de 1 a 2.'}},
+ reload:{name:{en:'Fast reload',es:'Recarga rápida'},slot:'upgrade',cost:6,group:'upgrades',needs:'rifle',desc:{en:'Pulse rifle reload 2.5 s to 1.6 s.',es:'Recarga del rifle de 2,5 s a 1,6 s.'}},
+ strength:{name:{en:'Suit strength',es:'Fuerza del traje'},slot:'upgrade',cost:4,group:'upgrades',desc:{en:'Punches deal 2 instead of 1.',es:'Los golpes hacen 2 en vez de 1.'}},
+ blast:{name:{en:'Blast shield',es:'Escudo explosivo'},slot:'perk',cost:10,group:'perks',desc:{en:'Absorbs one hit per mission and blows monsters 1 m back.',es:'Absorbe un golpe por misión y empuja a los monstruos 1 m.'}},
+ timestop:{name:{en:'Time stop',es:'Detener el tiempo'},slot:'perk',cost:15,group:'perks',desc:{en:'Press A or X: monsters freeze for 1 s. 15 s cooldown.',es:'Pulsa A o X: los monstruos se congelan 1 s. 15 s de espera.'}}
 };
-const T={en:{equip:'Equip',shop:'Shop',beast:'Bestiary',custom:'Custom',ask:'Ask',begin:'Begin',left:'Left hand',right:'Right hand',body:'Body',head:'Head',legs:'Legs',feet:'Feet',fist:'Fist',suit:'Basic suit',none:'Nothing owned yet',pts:'Points',owned:'Owned',buy:'Buy',later:'Helmets, wings, jetpacks and boots come in later versions.',start:'Begin mission',height:'Your height',measure:'Measure me',zone:'The safe light fades when the mission starts.',dark:'Transfer darkness',low:'Low',med:'Medium',high:'High',practice:'Start practice',pnote:'Practice: no points, no penalty. Monsters come in this order.',holo:'Hologram beside the screen.',recenter:'B or Y: bring this screen to you.',weapons:'Weapons',upgrades:'Upgrades',perks:'Perks',needs:'Needs the rifle',hint:'Give me a hint',lost:'I feel lost',alone:'I feel alone',over:'I am overwhelmed',asknote:'The sphere answers, in its way.',room:'Room scan',walls:'walls',furn:'furniture',noroom:'none: run Space Setup and allow room access',bounds:'boundary only'},
- es:{equip:'Equipo',shop:'Tienda',beast:'Bestiario',custom:'Libre',ask:'Hablar',begin:'Comenzar',left:'Mano izquierda',right:'Mano derecha',body:'Cuerpo',head:'Cabeza',legs:'Piernas',feet:'Pies',fist:'Puño',suit:'Traje básico',none:'Nada todavía',pts:'Puntos',owned:'Tuyo',buy:'Comprar',later:'Cascos, alas, jetpacks y botas llegan en versiones futuras.',start:'Comenzar misión',height:'Tu altura',measure:'Medirme',zone:'La luz segura se apaga al empezar la misión.',dark:'Oscuridad al transferir',low:'Baja',med:'Media',high:'Alta',practice:'Empezar práctica',pnote:'Práctica: sin puntos ni castigo. Los monstruos salen en este orden.',holo:'Holograma al lado de la pantalla.',recenter:'B o Y: trae esta pantalla hacia ti.',weapons:'Armas',upgrades:'Mejoras',perks:'Ventajas',needs:'Requiere el rifle',hint:'Dame una pista',lost:'Me siento perdido',alone:'Me siento solo',over:'Estoy abrumado',asknote:'La esfera responde, a su manera.',room:'Escaneo',walls:'paredes',furn:'muebles',noroom:'ninguno: haz la configuración de espacio y permite el acceso',bounds:'solo el límite'}};
+const T={en:{equip:'Equip',shop:'Shop',beast:'Bestiary',custom:'Custom',ask:'Ask',begin:'Begin',left:'Left hand',right:'Right hand',body:'Body',head:'Head',legs:'Legs',feet:'Feet',fist:'Fist',suit:'Basic suit',none:'Nothing owned yet',pts:'Points',owned:'Owned',buy:'Buy',later:'Helmets, wings, jetpacks and boots come in later versions.',start:'Begin mission',height:'Your height',measure:'Measure me',zone:'The safe light fades when the mission starts.',dark:'Transfer darkness',low:'Low',med:'Medium',high:'High',practice:'Start practice',pnote:'Practice: no points, no penalty. Monsters come in this order.',holo:'Hologram beside the screen.',recenter:'B or Y: bring this screen to you.',weapons:'Weapons',upgrades:'Upgrades',perks:'Perks',needs:'Needs the rifle',hint:'Give me a hint',lost:'I feel lost',alone:'I feel alone',over:'I am overwhelmed',asknote:'The sphere answers, in its way.',room:'Room scan',walls:'walls',furn:'furniture',noroom:'none: run Space Setup and allow room access',bounds:'boundary only',suitL:'Suit',broken:'Broken',life:'Life',hit:'Last hit'},
+ es:{equip:'Equipo',shop:'Tienda',beast:'Bestiario',custom:'Libre',ask:'Hablar',begin:'Comenzar',left:'Mano izquierda',right:'Mano derecha',body:'Cuerpo',head:'Cabeza',legs:'Piernas',feet:'Pies',fist:'Puño',suit:'Traje básico',none:'Nada todavía',pts:'Puntos',owned:'Tuyo',buy:'Comprar',later:'Cascos, alas, jetpacks y botas llegan en versiones futuras.',start:'Comenzar misión',height:'Tu altura',measure:'Medirme',zone:'La luz segura se apaga al empezar la misión.',dark:'Oscuridad al transferir',low:'Baja',med:'Media',high:'Alta',practice:'Empezar práctica',pnote:'Práctica: sin puntos ni castigo. Los monstruos salen en este orden.',holo:'Holograma al lado de la pantalla.',recenter:'B o Y: trae esta pantalla hacia ti.',weapons:'Armas',upgrades:'Mejoras',perks:'Ventajas',needs:'Requiere el rifle',hint:'Dame una pista',lost:'Me siento perdido',alone:'Me siento solo',over:'Estoy abrumado',asknote:'La esfera responde, a su manera.',room:'Escaneo',walls:'paredes',furn:'muebles',noroom:'ninguno: haz la configuración de espacio y permite el acceso',bounds:'solo el límite',suitL:'Traje',broken:'Roto',life:'Vida',hit:'Último golpe'}};
 const t_=k=>T[lang][k];
+const iname=k=>ITEMS[k].name[lang];
 
 // ---- sphere, halo, screen, hologram ----
 function radTex(stops){ const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); const g=x.createRadialGradient(128,128,0,128,128,128); for(const [o,col] of stops)g.addColorStop(o,col); x.fillStyle=g; x.fillRect(0,0,256,256); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
@@ -338,37 +339,39 @@ function mkMonster(kind,pos,instant){ const r=buildMonster(kind); const st=MON[k
 const ownerOf=o=>{ while(o){ if(o.userData&&o.userData.m)return o.userData.m; if(o.userData&&o.userData.spit)return o.userData.spit; o=o.parent; } return null; };
 function burst(pos,color,n){ const geo=new THREE.BoxGeometry(.03,.03,.03), mat=new THREE.MeshBasicMaterial({color});
  for(let i=0;i<n;i++){ const p=new THREE.Mesh(geo,mat); p.position.copy(pos); scene.add(p); parts.push({p,v:new THREE.Vector3((Math.random()-.5)*3,Math.random()*3,(Math.random()-.5)*3),life:.8}); } }
-function beam(a,b,thick){ const len=a.distanceTo(b); const geo=new THREE.CylinderGeometry(thick,thick,len,6).rotateX(Math.PI/2); geo.translate(0,0,-len/2);
+function beam(a,b,thick){ const len=a.distanceTo(b); const geo=new THREE.CylinderGeometry(thick,thick,len,6).rotateX(Math.PI/2); geo.translate(0,0,len/2);
  const l=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x9ffff0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})); l.position.copy(a); l.lookAt(b); scene.add(l); beams.push({l,life:thick>.005?.18:.1}); }
 const markGeo=new THREE.RingGeometry(.15,.3,40);
 
 // ---- room scan ----
-const room={walls:[],furn:[],floor:null,bounds:null,seen:false,scanT:0};
+const room={walls:[],furn:[],open:[],floor:null,bounds:null,seen:false,scanT:0};
 let boundedSpace=null;
 function scanRoom(frame){ if(!frame||!refSpace)return;
- if(frame.detectedPlanes&&frame.detectedPlanes.size){ const walls=[],furn=[]; let floor=null;
+ if(frame.detectedPlanes&&frame.detectedPlanes.size){ const walls=[],furn=[],open=[]; let floor=null;
   frame.detectedPlanes.forEach(pl=>{ const pose=frame.getPose(pl.planeSpace,refSpace); if(!pose||!pl.polygon||pl.polygon.length<3)return;
    const Mx=new THREE.Matrix4().fromArray(pose.transform.matrix); const pts=pl.polygon.map(p=>new THREE.Vector3(p.x,p.y,p.z).applyMatrix4(Mx));
    const label=(pl.semanticLabel||'').toLowerCase(); const vert=pl.orientation==='vertical';
    const ctr=pts.reduce((a,p)=>a.add(p),new THREE.Vector3()).multiplyScalar(1/pts.length);
+   if(/window|door/.test(label)){ let hw=0; for(const p of pts) hw=Math.max(hw,Math.hypot(p.x-ctr.x,p.z-ctr.z)); open.push({ctr,hw}); return; }
    if(label==='floor'||(!vert&&ctr.y<.1)){ floor=pts; return; }
    if(label==='ceiling'||(!vert&&ctr.y>1.9)) return;
    if(vert&&(label==='wall'||label==='')){ const n=new THREE.Vector3(0,1,0).transformDirection(Mx); n.y=0; if(n.lengthSq()<.01)return; n.normalize(); walls.push({pts,ctr,n}); return; }
    if(!vert&&ctr.y>.15) furn.push({pts,ctr}); });
-  room.walls=walls; room.furn=furn; if(floor)room.floor=floor; room.seen=true; }
+  room.walls=walls; room.furn=furn; room.open=open; if(floor)room.floor=floor; room.seen=true; }
  if(boundedSpace&&!room.bounds){ const pose=frame.getPose(boundedSpace,refSpace); if(pose&&boundedSpace.boundsGeometry&&boundedSpace.boundsGeometry.length>2){ const Mx=new THREE.Matrix4().fromArray(pose.transform.matrix); room.bounds=[...boundedSpace.boundsGeometry].map(p=>new THREE.Vector3(p.x,0,p.z).applyMatrix4(Mx)); } } }
 function inPoly(p,poly){ let ins=false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const a=poly[i],b=poly[j]; if(((a.z>p.z)!==(b.z>p.z))&&(p.x<(b.x-a.x)*(p.z-a.z)/(b.z-a.z+1e-9)+a.x)) ins=!ins; } return ins; }
 function spawnSpot(kind){ const st=MON[kind]; const P=new THREE.Vector3(cam.x,0,cam.z); const cands=[];
  for(const wl of room.walls){ const n=wl.n.clone(); if(n.dot(new THREE.Vector3().subVectors(P,wl.ctr).setY(0))<0) n.negate();
   const t=new THREE.Vector3(-n.z,0,n.x); let hw=0; for(const p of wl.pts) hw=Math.max(hw,Math.abs(new THREE.Vector3().subVectors(p,wl.ctr).dot(t)));
-  for(let i=0;i<4;i++){ const s=(Math.random()*2-1)*hw*.8; const pos=wl.ctr.clone().addScaledVector(t,s).addScaledVector(n,.35); pos.y=0; cands.push({pos,type:'wall',n}); } }
+  for(let i=0;i<4;i++){ const s=(Math.random()*2-1)*hw*.8; const pos=wl.ctr.clone().addScaledVector(t,s).addScaledVector(n,.35); pos.y=0;
+   if(room.open.some(o=>Math.hypot(pos.x-o.ctr.x,pos.z-o.ctr.z)<o.hw+.5)) continue; cands.push({pos,type:'wall',n}); } }
  for(const f of room.furn){ const dir=new THREE.Vector3(f.ctr.x-P.x,0,f.ctr.z-P.z); if(dir.lengthSq()<.01)continue; dir.normalize();
   let ext=0; for(const p of f.pts) ext=Math.max(ext,new THREE.Vector3(p.x-f.ctr.x,0,p.z-f.ctr.z).dot(dir)); const pos=new THREE.Vector3(f.ctr.x,0,f.ctr.z).addScaledVector(dir,ext+.35);
   for(let k=0;k<(kind==='lurker'?4:1);k++) cands.push({pos:pos.clone(),type:'furn',n:dir.clone().negate()}); }
- const poly=room.floor||room.bounds; const ok=c=>{ const d=Math.hypot(c.pos.x-P.x,c.pos.z-P.z); return d>=2.3&&(!poly||inPoly(c.pos,poly)||c.type!=='ring'); };
+ const poly=room.floor||room.bounds; const ok=c=>{ const d=Math.hypot(c.pos.x-P.x,c.pos.z-P.z); return d>=2.3&&d<=4.5&&(!poly||inPoly(c.pos,poly)||c.type!=='ring'); };
  let pool=cands.filter(ok); if(kind==='lurker'&&pool.some(c=>c.type==='furn')) pool=pool.filter(c=>c.type==='furn');
- if(!pool.length&&cands.length){ cands.sort((a,b)=>b.pos.distanceTo(P)-a.pos.distanceTo(P)); pool=cands.slice(0,3); }
- if(!pool.length){ for(let i=0;i<40&&!pool.length;i++){ const a=Math.random()*Math.PI*2, r=3+Math.random()*2.5; const pos=new THREE.Vector3(P.x+Math.cos(a)*r,0,P.z+Math.sin(a)*r);
+ if(!pool.length&&cands.length){ const far=cands.filter(c=>c.pos.distanceTo(P)>=2.3).sort((a,b)=>a.pos.distanceTo(P)-b.pos.distanceTo(P)); pool=far.slice(0,3); }
+ if(!pool.length){ for(let i=0;i<40&&!pool.length;i++){ const a=Math.random()*Math.PI*2, r=2.8+Math.random()*1.7; const pos=new THREE.Vector3(P.x+Math.cos(a)*r,0,P.z+Math.sin(a)*r);
    if(!poly||inPoly(pos,poly)) pool.push({pos,type:'ring',n:new THREE.Vector3().subVectors(P,pos).normalize()}); }
   if(!pool.length){ const a=Math.random()*Math.PI*2; const pos=new THREE.Vector3(P.x+Math.cos(a)*3,0,P.z+Math.sin(a)*3); pool.push({pos,type:'ring',n:new THREE.Vector3().subVectors(P,pos).normalize()}); } }
  const c=pool[Math.floor(Math.random()*pool.length)]; const out={pos:c.pos.clone(),type:c.type,n:c.n}; if(st.fly) out.pos.y=1.6; return out; }
@@ -390,10 +393,10 @@ function hudDraw(){ const {x,c}=hud, W=c.width, H=c.height; x.clearRect(0,0,W,H)
  x.font='600 40px Inter, sans-serif'; x.fillStyle='#ece8df'; x.textAlign='left';
  x.fillText(S.practice?`Exercitatio · Hostes ${remaining()}`:`Missio ${S.mission} · Puncta ${S.score} · Hostes ${remaining()}`,30,62);
  const bar=(y,val,max,col,label)=>{ x.fillStyle='#1a2120'; x.fillRect(30,y,W-260,26); x.fillStyle=col; x.fillRect(30,y,(W-260)*val/max,26); x.fillStyle='#c9cfca'; x.font='400 30px Inter, sans-serif'; x.fillText(`${label} ${val}/${max}`,W-215,y+24); };
- bar(88,S.shield,maxShield(),S.shield>0?'#5fe3c0':'#2a3532',S.shield>0?'Suit':'Broken'); bar(128,S.health,MAXH,'#e8e2d6','Life');
+ bar(88,S.shield,maxShield(),S.shield>0?'#5fe3c0':'#2a3532',S.shield>0?t_('suitL'):t_('broken')); bar(128,S.health,MAXH,'#e8e2d6',t_('life'));
  const perks=[]; if(has('timestop'))perks.push(S.tsCool>0?`Tempus ${Math.ceil(S.tsCool)}s`:'Tempus: A'); if(has('blast'))perks.push(S.blastReady?'Scutum ●':'Scutum ○');
  x.font='400 28px Inter, sans-serif'; x.fillStyle='#9fd9c8'; x.fillText(perks.join('  ·  '),30,190);
- x.fillStyle='#7a827e'; x.fillText(S.lastKill,30,228); hud.t.needsUpdate=true; }
+ x.fillStyle='#7a827e'; x.font='400 24px Inter, sans-serif'; x.fillText(S.lastKill,30,228); hud.t.needsUpdate=true; }
 
 // ---- touchscreen ----
 let btns=[];
@@ -404,15 +407,15 @@ function drawScreen(){ const {x,c}=scr, W=c.width, H=c.height; btns=[]; x.clearR
  const lab=(s,lx,ly,col='#9fa5a0',f='400 30px Inter, sans-serif')=>{ x.fillStyle=col; x.font=f; x.textAlign='left'; x.fillText(s,lx,ly); };
  ['equip','shop','beast','custom','ask','begin'].forEach((k,i)=>btn(20+i*194,20,184,76,t_(k),()=>{S.tab=k;},S.tab===k,false,27));
  if(S.tab==='equip'){ let y=125; const hand=S.owned.filter(k=>ITEMS[k].slot==='hand');
-  for(const slot of ['left','right']){ lab(t_(slot),40,y+44); [null,...hand].forEach((k,i)=>btn(280+i*228,y,214,68,k?ITEMS[k].name:t_('fist'),()=>{ const other=slot==='left'?'right':'left'; if(k&&S.equip[other]===k)S.equip[other]=null; S.equip[slot]=k; },S.equip[slot]===k,false,26)); y+=88; }
-  lab(t_('body'),40,y+44); ['suit',...(has('plating')?['plating']:[])].forEach((k,i)=>btn(280+i*228,y,214,68,k==='suit'?t_('suit'):ITEMS[k].name,()=>{S.equip.body=k;S.shield=maxShield();},S.equip.body===k,false,26)); y+=88;
+  for(const slot of ['left','right']){ lab(t_(slot),40,y+44); [null,...hand].forEach((k,i)=>btn(280+i*228,y,214,68,k?iname(k):t_('fist'),()=>{ const other=slot==='left'?'right':'left'; if(k&&S.equip[other]===k)S.equip[other]=null; S.equip[slot]=k; },S.equip[slot]===k,false,26)); y+=88; }
+  lab(t_('body'),40,y+44); ['suit',...(has('plating')?['plating']:[])].forEach((k,i)=>btn(280+i*228,y,214,68,k==='suit'?t_('suit'):iname(k),()=>{S.equip.body=k;S.shield=maxShield();},S.equip.body===k,false,26)); y+=88;
   for(const slot of ['head','legs','feet']){ lab(t_(slot),40,y+44); lab(t_('none'),280,y+44,'#5a625f'); y+=66; }
-  const extras=S.owned.filter(k=>['upgrade','perk'].includes(ITEMS[k].slot)).map(k=>ITEMS[k].name); if(extras.length) lab('+ '+extras.join(', '),40,y+36,'#5fe3c0','400 26px Inter, sans-serif');
+  const extras=S.owned.filter(k=>['upgrade','perk'].includes(ITEMS[k].slot)).map(k=>iname(k)); if(extras.length) lab('+ '+extras.join(', '),40,y+36,'#5fe3c0','400 26px Inter, sans-serif');
   lab(t_('recenter'),40,H-26,'#5a625f','400 24px Inter, sans-serif'); }
  if(S.tab==='shop'){ lab(`${t_('pts')}: ${S.score}`,40,150,'#ece8df','600 38px Inter, sans-serif');
   ['weapons','upgrades','perks'].forEach((k,i)=>btn(420+i*255,112,240,62,t_(k),()=>{S.shopTab=k;},S.shopTab===k,false,26)); let y=200;
   for(const k of Object.keys(ITEMS).filter(k=>ITEMS[k].group===S.shopTab)){ const it=ITEMS[k], own=has(k), locked=it.needs&&!has(it.needs);
-   lab(`${it.name} · ${it.cost}`,40,y+36,'#ece8df','600 32px Inter, sans-serif'); lab(locked?t_('needs'):it.desc[lang],40,y+74,'#9fa5a0','400 26px Inter, sans-serif');
+   lab(`${iname(k)} · ${it.cost}`,40,y+36,'#ece8df','600 32px Inter, sans-serif'); lab(locked?t_('needs'):it.desc[lang],40,y+74,'#9fa5a0','400 26px Inter, sans-serif');
    btn(900,y+6,250,72,own?t_('owned'):t_('buy'),()=>{ if(S.score<it.cost)return; S.score-=it.cost; S.owned.push(k); if(k==='plating'){} tone(660,.3,'sine',.15,1.5); },false,own||locked||S.score<it.cost,28); y+=118; }
   lab(t_('later'),40,H-30,'#5a625f','400 24px Inter, sans-serif'); }
  if(S.tab==='beast'){ KINDS.forEach((k,i)=>btn(40+(i%4)*282,120+Math.floor(i/4)*84,262,70,MON[k].name,()=>{S.beast=k;setHolo();},S.beast===k,false,28));
@@ -487,10 +490,9 @@ function winMission(){ hud.m.visible=false; S.state='transferOut'; S.t=0;
 const fwdOf=m=>new THREE.Vector3(Math.sin(m.face),0,Math.cos(m.face));
 function blocked(m,from){ if(m.kind!=='shielder'||!m.shUp)return false; v.set(from.x-m.g.position.x,0,from.z-m.g.position.z).normalize(); return v.dot(fwdOf(m))>.45; }
 function spark(m){ burst(m.extra.shield.getWorldPosition(new THREE.Vector3()),0x6ad2ff,6); tone(2400,.12,'square',.08,.5); }
-function damage(m,amt,how){ if(m.dead)return; m.hp-=amt; tone(180,.3,'square',.15,.3); if(m.hp>0){ burst(m.body.getWorldPosition(v),0x9ffff0,5); return; }
+function damage(m,amt,how){ if(m.dead)return; S.lastKill=`${t_('hit')}: ${MON[m.kind].name} · ${how} · ${Math.hypot(m.g.position.x-cam.x,m.g.position.z-cam.z).toFixed(1)} m · rise ${m.rise.toFixed(1)}`; m.hp-=amt; tone(180,.3,'square',.15,.3); if(m.hp>0){ burst(m.body.getWorldPosition(v),0x9ffff0,5); return; }
  m.dead=true; const col={brute:0xffb03a,stilt:0xff6a2a,drifter:0xd6ff3a,skitter:0xff5577,splitter:0xff9a3a,shielder:0x6ad2ff,spitter:0x7cff4a,lurker:0xff2a2a}[m.kind];
  burst(m.body.getWorldPosition(v),col,m.kind==='brute'?40:18); scene.remove(m.g); if(!S.practice)S.score+=MON[m.kind].pts;
- S.lastKill=`${MON[m.kind].name} · ${how} · ${m.g.position.distanceTo(new THREE.Vector3(cam.x,m.g.position.y,cam.z)).toFixed(1)} m`;
  if(m.kind==='splitter'){ for(let i=0;i<3;i++){ const a=i*Math.PI*2/3; const c2=mkMonster('skitter',m.g.position.clone().add(new THREE.Vector3(Math.cos(a)*.35,0,Math.sin(a)*.35)),true); c2.atk=.8; } } }
 
 function rayFrom(c){ tmpM.identity().extractRotation(c.matrixWorld); raycaster.ray.origin.setFromMatrixPosition(c.matrixWorld); raycaster.ray.direction.set(0,0,-1).applyMatrix4(tmpM); }
@@ -510,7 +512,7 @@ function trigger(c){ if(ac&&ac.state==='suspended')ac.resume(); if(c.userData.is
  const thick=wk==='rifle'?.008:.003;
  if(hits.length){ const tgt=ownerOf(hits[0].object); beam(o,hits[0].point,thick);
   if(tgt&&tgt.isSpit){ popSpit(tgt); return; }
-  if(tgt){ if(blocked(tgt,o)){ spark(tgt); return; } tgt.pending.push({t:W.delay,a:W.dmg,how:ITEMS[wk].name}); tgt.mat.emissive.setHex(0x2bbf9a); } }
+  if(tgt){ if(blocked(tgt,o)){ spark(tgt); return; } tgt.pending.push({t:W.delay,a:W.dmg,how:`${ITEMS[wk].name.en} (${c.userData.hand})`}); tgt.mat.emissive.setHex(0x2bbf9a); } }
  else beam(o,o.clone().addScaledVector(d,8),thick); }
 function popSpit(s){ const i=spits.indexOf(s); if(i>=0){ spits.splice(i,1); scene.remove(s.mesh); burst(s.mesh.position,0x7cff4a,6); tone(1200,.1,'sine',.08,.5); } }
 
@@ -523,8 +525,8 @@ function melee(c,dt){ const kind=held(c), ud=c.userData;
  const tryHit=(p,r,amt,how,cd,hz)=>{ for(const s of spits){ if(s.mesh.position.distanceTo(p)<.12+r){ popSpit(s); buzz(c,.5,40); return; } }
   for(const m of monsters){ if(m.dead||m.mc>0||m.rise<1)continue; const ctr=m.body.getWorldPosition(new THREE.Vector3()); if(p.distanceTo(ctr)<m.rad+r){
    m.mc=cd; buzz(c,.9,70); if(blocked(m,pos)){ spark(m); return true; } tone(hz,.15,'sawtooth',.1,.5); damage(m,amt,how); return true; } } return false; };
- if(kind==='katana'&&ud.tipVel>2){ for(let k=1;k<=6;k++){ if(tryHit(c.localToWorld(new THREE.Vector3(0,0,-.12-k*.14)),.03,2,'Katana',.35,2000)) break; } }
- if(kind===null&&ud.vel>2.2) tryHit(c.localToWorld(new THREE.Vector3(0,0,-.06)),.08,has('strength')?2:1,'Fist',.4,90); }
+ if(kind==='katana'&&ud.tipVel>2){ for(let k=1;k<=6;k++){ if(tryHit(c.localToWorld(new THREE.Vector3(0,0,-.12-k*.14)),.03,2,`Katana (${ud.hand})`,.35,2000)) break; } }
+ if(kind===null&&ud.vel>2.2) tryHit(c.localToWorld(new THREE.Vector3(0,0,-.06)),.08,has('strength')?2:1,`Fist (${ud.hand}, ${ud.vel.toFixed(1)} m/s, ${ud.isHand?'hand':'ctrl'}, trk ${ud.tracked})`,.4,90); }
 
 // ---- enter / exit ----
 $('#go').onclick=async()=>{ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); await ac.resume(); if(!master){ master=ac.createGain(); master.gain.value=.9; master.connect(ac.destination); } startHum(); startMusic(); loadVoice(); }catch(e){}

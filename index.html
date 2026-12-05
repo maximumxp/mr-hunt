@@ -225,8 +225,8 @@ const ITEMS={
  blast:{name:{en:'Blast shield',es:'Escudo explosivo'},slot:'perk',cost:10,group:'perks',desc:{en:'Absorbs one hit per mission and blows monsters 1 m back.',es:'Absorbe un golpe por misión y empuja a los monstruos 1 m.'}},
  timestop:{name:{en:'Time stop',es:'Detener el tiempo'},slot:'perk',cost:15,group:'perks',desc:{en:'Press A or X: monsters freeze for 1 s. 15 s cooldown.',es:'Pulsa A o X: los monstruos se congelan 1 s. 15 s de espera.'}}
 };
-const T={en:{equip:'Equip',shop:'Shop',beast:'Bestiary',custom:'Custom',ask:'Ask',begin:'Begin',left:'Left hand',right:'Right hand',body:'Body',head:'Head',legs:'Legs',feet:'Feet',fist:'Fist',suit:'Basic suit',none:'Nothing owned yet',pts:'Points',owned:'Owned',buy:'Buy',later:'Helmets, wings, jetpacks and boots come in later versions.',start:'Begin mission',height:'Your height',measure:'Measure me',zone:'The safe light fades when the mission starts.',dark:'Transfer darkness',low:'Low',med:'Medium',high:'High',practice:'Start practice',pnote:'Practice: no points, no penalty. Monsters come in this order.',holo:'Hologram beside the screen.',recenter:'B or Y: bring this screen to you.',weapons:'Weapons',upgrades:'Upgrades',perks:'Perks',needs:'Needs the rifle',hint:'Give me a hint',lost:'I feel lost',alone:'I feel alone',over:'I am overwhelmed',asknote:'The sphere answers, in its way.',room:'Room scan',walls:'walls',furn:'furniture',noroom:'none: run Space Setup and allow room access',bounds:'boundary only',suitL:'Suit',broken:'Broken',life:'Life',hit:'Last hit'},
- es:{equip:'Equipo',shop:'Tienda',beast:'Bestiario',custom:'Libre',ask:'Hablar',begin:'Comenzar',left:'Mano izquierda',right:'Mano derecha',body:'Cuerpo',head:'Cabeza',legs:'Piernas',feet:'Pies',fist:'Puño',suit:'Traje básico',none:'Nada todavía',pts:'Puntos',owned:'Tuyo',buy:'Comprar',later:'Cascos, alas, jetpacks y botas llegan en versiones futuras.',start:'Comenzar misión',height:'Tu altura',measure:'Medirme',zone:'La luz segura se apaga al empezar la misión.',dark:'Oscuridad al transferir',low:'Baja',med:'Media',high:'Alta',practice:'Empezar práctica',pnote:'Práctica: sin puntos ni castigo. Los monstruos salen en este orden.',holo:'Holograma al lado de la pantalla.',recenter:'B o Y: trae esta pantalla hacia ti.',weapons:'Armas',upgrades:'Mejoras',perks:'Ventajas',needs:'Requiere el rifle',hint:'Dame una pista',lost:'Me siento perdido',alone:'Me siento solo',over:'Estoy abrumado',asknote:'La esfera responde, a su manera.',room:'Escaneo',walls:'paredes',furn:'muebles',noroom:'ninguno: haz la configuración de espacio y permite el acceso',bounds:'solo el límite',suitL:'Traje',broken:'Roto',life:'Vida',hit:'Último golpe'}};
+const T={en:{equip:'Equip',shop:'Shop',beast:'Bestiary',custom:'Custom',ask:'Ask',begin:'Begin',left:'Left hand',right:'Right hand',body:'Body',head:'Head',legs:'Legs',feet:'Feet',fist:'Fist',suit:'Basic suit',none:'Nothing owned yet',pts:'Points',owned:'Owned',buy:'Buy',later:'Helmets, wings, jetpacks and boots come in later versions.',start:'Begin mission',height:'Your height',measure:'Measure me',zone:'The safe light fades when the mission starts.',dark:'Transfer darkness',low:'Low',med:'Medium',high:'High',practice:'Start practice',pnote:'Practice: no points, no penalty. Monsters come in this order.',holo:'Hologram beside the screen.',recenter:'B or Y: bring this screen to you.',weapons:'Weapons',upgrades:'Upgrades',perks:'Perks',needs:'Needs the rifle',hint:'Give me a hint',lost:'I feel lost',alone:'I feel alone',over:'I am overwhelmed',asknote:'The sphere answers, in its way.',room:'Room scan',walls:'walls',furn:'furniture',noroom:'none: run Space Setup and allow room access',bounds:'boundary only',suitL:'Suit',broken:'Broken',life:'Life',hit:'Last hit',log:'Log',lognote:'Newest first. Everything that happens in missions is listed here.',empty:'Nothing yet. Play a mission.',page:'Page'},
+ es:{equip:'Equipo',shop:'Tienda',beast:'Bestiario',custom:'Libre',ask:'Hablar',begin:'Comenzar',left:'Mano izquierda',right:'Mano derecha',body:'Cuerpo',head:'Cabeza',legs:'Piernas',feet:'Pies',fist:'Puño',suit:'Traje básico',none:'Nada todavía',pts:'Puntos',owned:'Tuyo',buy:'Comprar',later:'Cascos, alas, jetpacks y botas llegan en versiones futuras.',start:'Comenzar misión',height:'Tu altura',measure:'Medirme',zone:'La luz segura se apaga al empezar la misión.',dark:'Oscuridad al transferir',low:'Baja',med:'Media',high:'Alta',practice:'Empezar práctica',pnote:'Práctica: sin puntos ni castigo. Los monstruos salen en este orden.',holo:'Holograma al lado de la pantalla.',recenter:'B o Y: trae esta pantalla hacia ti.',weapons:'Armas',upgrades:'Mejoras',perks:'Ventajas',needs:'Requiere el rifle',hint:'Dame una pista',lost:'Me siento perdido',alone:'Me siento solo',over:'Estoy abrumado',asknote:'La esfera responde, a su manera.',room:'Escaneo',walls:'paredes',furn:'muebles',noroom:'ninguno: haz la configuración de espacio y permite el acceso',bounds:'solo el límite',suitL:'Traje',broken:'Roto',life:'Vida',hit:'Último golpe',log:'Registro',lognote:'Lo más nuevo primero. Todo lo que pasa en las misiones queda aquí.',empty:'Nada todavía. Juega una misión.',page:'Página'}};
 const t_=k=>T[lang][k];
 const iname=k=>ITEMS[k].name[lang];
 
@@ -277,10 +277,10 @@ const POKE={pulse:new THREE.Vector3(0,.012,-.22),rifle:new THREE.Vector3(0,0,-.4
 const ctrls=[0,1].map(i=>{ const c=renderer.xr.getController(i); scene.add(c);
  const vis={pulse:mkGun(),rifle:mkRifle(),katana:mkKatana(),fist:mkFist()}; for(const k in vis)c.add(vis[k]); const ring=mkRing(); c.add(ring.m);
  c.userData={cool:0,coolMax:1,vis,ring,hand:i===0?'right':'left',src:null,prev:new THREE.Vector3(),tipPrev:new THREE.Vector3(),pz:1,vel:0,tipVel:0,bWas:false,aWas:false,isHand:false,tracked:0};
- c.addEventListener('connected',e=>{ c.userData.src=e.data; c.userData.isHand=!!e.data.hand; c.userData.tracked=0; if(e.data.handedness==='left'||e.data.handedness==='right') c.userData.hand=e.data.handedness; });
- c.addEventListener('disconnected',()=>{ c.userData.src=null; c.userData.tracked=0; });
+ c.addEventListener('connected',e=>{ log(`input ${i} connected: ${e.data.handedness} ${e.data.hand?'hand':'controller'}`); c.userData.src=e.data; c.userData.isHand=!!e.data.hand; c.userData.tracked=0; if(e.data.handedness==='left'||e.data.handedness==='right') c.userData.hand=e.data.handedness; });
+ c.addEventListener('disconnected',()=>{ log(`input ${i} disconnected`); c.userData.src=null; c.userData.tracked=0; });
  c.addEventListener('selectstart',()=>trigger(c)); return c; });
-const hands=[0,1].map(i=>{ const h=renderer.xr.getHand(i); scene.add(h); h.userData={pz:1}; return h; });
+const hands=[0,1].map(i=>{ const h=renderer.xr.getHand(i); scene.add(h); h.userData={pz:1,handed:null}; h.addEventListener('connected',e=>{h.userData.handed=e.data.handedness;}); h.addEventListener('disconnected',()=>{h.userData.handed=null;}); return h; });
 const held=c=>S.equip[c.userData.hand];
 const buzz=(c,a=.7,ms=60)=>{ try{ c.userData.src.gamepad.hapticActuators[0].pulse(a,ms); }catch(e){} };
 function drawRing(r,frac){ const {x,c}=r; x.clearRect(0,0,128,128); x.lineWidth=14; x.strokeStyle='rgba(20,30,28,.85)'; x.beginPath(); x.arc(64,64,48,0,Math.PI*2); x.stroke();
@@ -380,13 +380,15 @@ function spawnSpot(kind){ const st=MON[kind]; const P=new THREE.Vector3(cam.x,0,
 const MAXH=10;
 const fresh=()=>({mission:1,score:0,shield:5,health:MAXH,owned:['pulse'],equip:{left:null,right:'pulse',body:'suit',head:null,legs:null,feet:null}});
 const S={state:'place',t:0,best:store.get('mrh-best',0),height:store.get('mrh-height',1.75),dark:store.get('mrh-dark',.7),custom:Object.assign({skitter:2,drifter:0,spitter:0,lurker:0,splitter:0,shielder:0,stilt:0,brute:0},store.get('mrh-custom',{})),
- practice:false,queue:[],spawnT:0,spawned:0,suitBroke:false,ovAmt:0,hit:0,msgT:0,won:false,again:false,tab:'equip',shopTab:'weapons',beast:'skitter',freeze:0,tsCool:0,blastReady:false,lastKill:'',askKey:null,...fresh()};
+ practice:false,queue:[],spawnT:0,spawned:0,suitBroke:false,ovAmt:0,hit:0,msgT:0,won:false,again:false,tab:'equip',shopTab:'weapons',log:[],mt:0,logPage:0,beast:'skitter',freeze:0,tsCool:0,blastReady:false,lastKill:'',askKey:null,...fresh()};
 const has=k=>S.owned.includes(k);
 const maxShield=()=>S.equip.body==='plating'?8:5;
 const WEAP=()=>({pulse:{cool:has('quick')?.3:.45,delay:.75,dmg:has('heavy')?2:1},rifle:{cool:has('reload')?1.6:2.5,delay:.9,dmg:4}});
 let hitSource=null, refSpace=null;
 const cam=new THREE.Vector3(), fwd=new THREE.Vector3(), q=new THREE.Quaternion(), v=new THREE.Vector3(), w=new THREE.Vector3();
 
+function setHud(on,why){ if(hud.m.visible!==on) log(`HUD ${on?'shown':'hidden'} (${why})`); hud.m.visible=on; }
+function log(txt){ S.log.unshift(`M${S.mission} ${S.mt.toFixed(1)}s  ${txt}`); if(S.log.length>200)S.log.length=200; if(S.state==='hq'&&S.tab==='log')drawScreen(); }
 function showMsg(key,extra,secs=4){ write(msg,key,extra); msg.m.visible=true; S.msgT=secs; }
 const remaining=()=>monsters.filter(m=>!m.dead).length+marks.length+S.queue.reduce((a,e)=>a+e.n,0);
 function hudDraw(){ const {x,c}=hud, W=c.width, H=c.height; x.clearRect(0,0,W,H); x.fillStyle='rgba(4,8,8,.72)'; x.beginPath(); x.roundRect(4,4,W-8,H-8,24); x.fill();
@@ -405,7 +407,7 @@ function drawScreen(){ const {x,c}=scr, W=c.width, H=c.height; btns=[]; x.clearR
  const btn=(bx,by,bw,bh,label,act,on,off,size=32)=>{ x.fillStyle=off?'#151b1a':on?'#5fe3c0':'#1c2624'; x.beginPath(); x.roundRect(bx,by,bw,bh,16); x.fill();
   x.fillStyle=off?'#556':on?'#04110d':'#ece8df'; x.font=`600 ${size}px Inter, sans-serif`; x.textAlign='center'; x.fillText(label,bx+bw/2,by+bh/2+size*.35); if(!off) btns.push({bx,by,bw,bh,act}); };
  const lab=(s,lx,ly,col='#9fa5a0',f='400 30px Inter, sans-serif')=>{ x.fillStyle=col; x.font=f; x.textAlign='left'; x.fillText(s,lx,ly); };
- ['equip','shop','beast','custom','ask','begin'].forEach((k,i)=>btn(20+i*194,20,184,76,t_(k),()=>{S.tab=k;},S.tab===k,false,27));
+ ['equip','shop','beast','custom','ask','log','begin'].forEach((k,i)=>btn(16+i*167,20,158,76,t_(k),()=>{S.tab=k;S.logPage=0;},S.tab===k,false,24));
  if(S.tab==='equip'){ let y=125; const hand=S.owned.filter(k=>ITEMS[k].slot==='hand');
   for(const slot of ['left','right']){ lab(t_(slot),40,y+44); [null,...hand].forEach((k,i)=>btn(280+i*228,y,214,68,k?iname(k):t_('fist'),()=>{ const other=slot==='left'?'right':'left'; if(k&&S.equip[other]===k)S.equip[other]=null; S.equip[slot]=k; },S.equip[slot]===k,false,26)); y+=88; }
   lab(t_('body'),40,y+44); ['suit',...(has('plating')?['plating']:[])].forEach((k,i)=>btn(280+i*228,y,214,68,k==='suit'?t_('suit'):iname(k),()=>{S.equip.body=k;S.shield=maxShield();},S.equip.body===k,false,26)); y+=88;
@@ -432,6 +434,11 @@ function drawScreen(){ const {x,c}=scr, W=c.width, H=c.height; btns=[]; x.clearR
   [['hint',()=>pickHint()],['lost',()=>pickOf('l')],['alone',()=>pickOf('o')],['over',()=>pickOf('w')]].forEach(([k,f],i)=>btn(40+(i%2)*560,180+Math.floor(i/2)*96,540,80,t_(k),()=>speak(f()),false,false,30));
   if(S.askKey){ let y=420; x.font='700 36px Cinzel, Georgia, serif'; for(const l of wrap(x,L[S.askKey].la,W-90)){ lab(l,40,y,'#ece8df','700 36px Cinzel, Georgia, serif'); y+=46; }
    y+=10; x.font='400 30px Inter, sans-serif'; for(const l of wrap(x,L[S.askKey][lang],W-90)){ lab(l,40,y,'#9fd9c8','400 30px Inter, sans-serif'); y+=42; } } }
+ if(S.tab==='log'){ lab(t_('lognote'),40,140,'#9fa5a0','400 22px Inter, sans-serif'); const per=16, pages=Math.max(1,Math.ceil(S.log.length/per)); S.logPage=Math.min(S.logPage,pages-1);
+  btn(860,110,120,56,'◀',()=>{S.logPage=Math.max(0,S.logPage-1);},false,S.logPage===0,28); btn(1000,110,120,56,'▶',()=>{S.logPage++;},false,S.logPage>=pages-1,28);
+  lab(`${t_('page')} ${S.logPage+1}/${pages}`,40,186,'#7a827e','400 24px Inter, sans-serif');
+  if(!S.log.length) lab(t_('empty'),40,220,'#ece8df','400 28px Inter, sans-serif');
+  S.log.slice(S.logPage*per,S.logPage*per+per).forEach((l,i)=>{ x.font='400 23px Inter, sans-serif'; let t=l; while(x.measureText(t).width>W-80&&t.length>10) t=t.slice(0,-2); lab(t,40,232+i*37,i%2?'#c9cfca':'#ece8df','400 23px Inter, sans-serif'); }); }
  if(S.tab==='begin'){ lab(`Missio ${S.mission}`,40,180,'#ece8df','700 56px Cinzel, Georgia, serif');
   x.font='400 28px Inter, sans-serif'; let yy=222; for(const l of wrap(x,planText(levelPlan(S.mission)),W-90).slice(0,2)){ lab(l,40,yy,'#9fa5a0','400 28px Inter, sans-serif'); yy+=36; }
   btn(40,300,560,96,t_('start'),()=>startMission(false),true);
@@ -461,9 +468,9 @@ function pickHint(){ const plan=levelPlan(S.mission).map(e=>e[0]); const o=['h1'
 function speak(k){ S.askKey=k; write(sphereText,k); say(k); }
 
 // ---- mission flow ----
-function startMission(practice){ S.practice=practice; const plan=practice?KINDS.filter(k=>S.custom[k]>0).map(k=>[k,S.custom[k],k==='brute']):levelPlan(S.mission);
+function startMission(practice){ S.practice=practice; S.mt=0; const plan=practice?KINDS.filter(k=>S.custom[k]>0).map(k=>[k,S.custom[k],k==='brute']):levelPlan(S.mission);
  S.queue=plan.filter(e=>e[1]>0).map(e=>({kind:e[0],n:e[1],wait:!!e[2]})); S.spawned=0; S.lastKill='';
- S.state='transferIn'; S.t=0; S.suitBroke=false; S.spawnT=2; S.freeze=0; S.tsCool=0; S.blastReady=has('blast');
+ log(practice?'— practice started —':'— mission started —'); S.state='transferIn'; S.t=0; S.suitBroke=false; S.spawnT=2; S.freeze=0; S.tsCool=0; S.blastReady=has('blast');
  sphere.visible=false; sphereText.m.visible=false; showHQ(false); msg.m.visible=false; S.shield=maxShield(); humTo(.12); setMusicWant(0); tone(90,2.2,'sawtooth',.15,4); }
 function queueSpawn(kind){ const sp=spawnSpot(kind);
  const mk=new THREE.Mesh(markGeo,new THREE.MeshBasicMaterial({color:0xff3a4a,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));
@@ -471,29 +478,29 @@ function queueSpawn(kind){ const sp=spawnSpot(kind);
  else if(MON[kind].fly){ mk.position.copy(sp.pos); }
  else { mk.position.set(sp.pos.x,.01,sp.pos.z); mk.rotation.x=-Math.PI/2; }
  scene.add(mk); marks.push({mk,kind,pos:sp.pos,t:1.6});
- v.set(sp.pos.x-cam.x,0,sp.pos.z-cam.z).normalize(); const right=new THREE.Vector3(-fwd.z,0,fwd.x); tone(kind==='brute'?65:kind==='stilt'?95:260,.6,'sine',.12,.6,v.dot(right)); }
+ v.set(sp.pos.x-cam.x,0,sp.pos.z-cam.z).normalize(); const right=new THREE.Vector3(-fwd.z,0,fwd.x); tone(kind==='brute'?65:kind==='stilt'?95:260,.6,'sine',.12,.6,v.dot(right)); log(`spawn ${MON[kind].name} at ${Math.hypot(sp.pos.x-cam.x,sp.pos.z-cam.z).toFixed(1)} m (${sp.type})`); }
 function blast(){ const P=new THREE.Vector3(cam.x,0,cam.z);
  for(const m of monsters){ if(m.dead)continue; v.set(m.g.position.x-P.x,0,m.g.position.z-P.z); if(v.lengthSq()<1e-4)v.set(1,0,0); m.kb.copy(v.normalize()); }
  for(const s of spits){ scene.remove(s.mesh); } spits.length=0;
  const b=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),new THREE.MeshBasicMaterial({color:0x9ffff0,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
  b.position.set(cam.x,cam.y-.3,cam.z); b.scale.setScalar(.1); scene.add(b); blasts.push({b,t:0}); tone(70,.8,'sawtooth',.3,.3); tone(1800,.3,'sine',.12,.3); }
-function hurt(d){ if(S.blastReady){ S.blastReady=false; blast(); return; }
+function hurt(d,src){ if(S.blastReady){ S.blastReady=false; blast(); log(`blast shield absorbed ${d} from ${src}`); return; } log(`you took ${d} from ${src}`);
  if(S.shield>0){ S.shield=Math.max(0,S.shield-d); if(S.shield===0){S.suitBroke=true;tone(800,.4,'square',.15,.2);} } else S.health=Math.max(0,S.health-d); S.hit=1; tone(120,.2,'sawtooth',.2,.5); if(S.health<=0) die(); }
-function clearMonsters(){ for(const m of monsters) scene.remove(m.g); monsters.length=0; for(const k of marks) scene.remove(k.mk); marks.length=0; for(const s of spits) scene.remove(s.mesh); spits.length=0; S.queue=[]; }
-function die(){ clearMonsters(); hud.m.visible=false; humTo(0); tone(200,1.6,'sawtooth',.25,.1);
+function clearMonsters(){ const n=monsters.filter(m=>!m.dead).length; if(n) log(`cleared ${n} monster(s) (mission ended)`); for(const m of monsters) scene.remove(m.g); monsters.length=0; for(const k of marks) scene.remove(k.mk); marks.length=0; for(const s of spits) scene.remove(s.mesh); spits.length=0; S.queue=[]; }
+function die(){ log('— you died —'); clearMonsters(); setHud(false,'you died'); humTo(0); tone(200,1.6,'sawtooth',.25,.1);
  if(S.practice){ S.state='transferOut'; S.t=0; S.won=false; showMsg('practice',null,4); say('practice'); return; }
  S.state='dead'; S.t=0; S.again=false; S.won=false;
  if(S.score>S.best){S.best=S.score;store.set('mrh-best',S.best)} showMsg('dead',`Puncta ${S.score} · Optimum ${S.best}`,999); say('dead'); }
 function newRun(){ Object.assign(S,fresh()); S.tab='equip'; S.state='transferOut'; S.t=0; msg.m.visible=false; }
-function winMission(){ hud.m.visible=false; S.state='transferOut'; S.t=0;
+function winMission(){ log('— mission won —'); setHud(false,'mission won'); S.state='transferOut'; S.t=0;
  if(S.practice){ S.won=false; showMsg('practice',null,4); say('practice'); return; }
  S.score+=S.suitBroke?0:3; S.won=true; showMsg('win',`Puncta ${S.score}`,4); say('win'); tone(440,.8,'sine',.15,1.5); }
 const fwdOf=m=>new THREE.Vector3(Math.sin(m.face),0,Math.cos(m.face));
 function blocked(m,from){ if(m.kind!=='shielder'||!m.shUp)return false; v.set(from.x-m.g.position.x,0,from.z-m.g.position.z).normalize(); return v.dot(fwdOf(m))>.45; }
 function spark(m){ burst(m.extra.shield.getWorldPosition(new THREE.Vector3()),0x6ad2ff,6); tone(2400,.12,'square',.08,.5); }
-function damage(m,amt,how){ if(m.dead)return; S.hitLog=(S.hitLog||[]); S.lastKill=`${t_('hit')}: ${MON[m.kind].name} · ${how} · ${Math.hypot(m.g.position.x-cam.x,m.g.position.z-cam.z).toFixed(1)} m · rise ${m.rise.toFixed(1)}`; S.hitLog.unshift(S.lastKill); S.hitLog.length=Math.min(S.hitLog.length,4); m.hp-=amt; tone(180,.3,'square',.15,.3); if(m.hp>0){ burst(m.body.getWorldPosition(v),0x9ffff0,5); return; }
+function damage(m,amt,how){ if(m.dead)return; S.hitLog=(S.hitLog||[]); S.lastKill=`${t_('hit')}: ${MON[m.kind].name} · ${how} · ${Math.hypot(m.g.position.x-cam.x,m.g.position.z-cam.z).toFixed(1)} m · rise ${m.rise.toFixed(1)}`; S.hitLog.unshift(S.lastKill); log(`hit ${MON[m.kind].name} · ${how} · ${Math.hypot(m.g.position.x-cam.x,m.g.position.z-cam.z).toFixed(1)} m · rise ${m.rise.toFixed(1)} · hp ${m.hp}→${m.hp-amt}`); S.hitLog.length=Math.min(S.hitLog.length,4); m.hp-=amt; tone(180,.3,'square',.15,.3); if(m.hp>0){ burst(m.body.getWorldPosition(v),0x9ffff0,5); return; }
  m.dead=true; const col={brute:0xffb03a,stilt:0xff6a2a,drifter:0xd6ff3a,skitter:0xff5577,splitter:0xff9a3a,shielder:0x6ad2ff,spitter:0x7cff4a,lurker:0xff2a2a}[m.kind];
- burst(m.body.getWorldPosition(v),col,m.kind==='brute'?40:18); scene.remove(m.g); if(!S.practice)S.score+=MON[m.kind].pts;
+ burst(m.body.getWorldPosition(v),col,m.kind==='brute'?40:18); scene.remove(m.g); log(`killed ${MON[m.kind].name}`); if(!S.practice)S.score+=MON[m.kind].pts;
  if(m.kind==='splitter'){ for(let i=0;i<3;i++){ const a=i*Math.PI*2/3; const c2=mkMonster('skitter',m.g.position.clone().add(new THREE.Vector3(Math.cos(a)*.35,0,Math.sin(a)*.35)),true); c2.atk=.8; } } }
 
 function rayFrom(c){ tmpM.identity().extractRotation(c.matrixWorld); raycaster.ray.origin.setFromMatrixPosition(c.matrixWorld); raycaster.ray.direction.set(0,0,-1).applyMatrix4(tmpM); }
@@ -513,8 +520,8 @@ function trigger(c){ if(ac&&ac.state==='suspended')ac.resume(); if(c.userData.is
  const thick=wk==='rifle'?.008:.003;
  if(hits.length){ const tgt=ownerOf(hits[0].object); beam(o,hits[0].point,thick);
   if(tgt&&tgt.isSpit){ popSpit(tgt); return; }
-  if(tgt){ if(blocked(tgt,o)){ spark(tgt); return; } tgt.pending.push({t:W.delay,a:W.dmg,how:`${ITEMS[wk].name.en} (${c.userData.hand})`}); tgt.mat.emissive.setHex(0x2bbf9a); } }
- else beam(o,o.clone().addScaledVector(d,8),thick); }
+  if(tgt){ if(blocked(tgt,o)){ spark(tgt); log(`${MON[tgt.kind].name} blocked a shot`); return; } log(`shot ${ITEMS[wk].name.en} (${c.userData.hand}) locked on ${MON[tgt.kind].name}`); tgt.pending.push({t:W.delay,a:W.dmg,how:`${ITEMS[wk].name.en} (${c.userData.hand})`}); tgt.mat.emissive.setHex(0x2bbf9a); } }
+ else { beam(o,o.clone().addScaledVector(d,8),thick); log(`shot ${ITEMS[wk].name.en} (${c.userData.hand}) missed`); } }
 function popSpit(s){ const i=spits.indexOf(s); if(i>=0){ spits.splice(i,1); scene.remove(s.mesh); burst(s.mesh.position,0x7cff4a,6); tone(1200,.1,'sine',.08,.5); } }
 
 function melee(c,dt){ const kind=held(c), ud=c.userData;
@@ -591,13 +598,13 @@ renderer.setAnimationLoop((time,frame)=>{ const dt=Math.min(clock.getDelta(),.05
   belt.material.opacity=.35+.25*Math.sin(time/700); halo.material.opacity=.85+.15*Math.sin(time/900); sphereText.m.lookAt(cam.x,sphereText.m.position.y,cam.z); }
 
  if(S.state==='transferIn'){ S.ovAmt=Math.min(1,S.t/2.5); ovMat.uniforms.uScan.value=Math.sin(Math.min(1,S.t/2.5)*Math.PI);
-  if(S.t>=2.5){ S.state='mission'; hud.m.visible=true; showMsg('hunt',null,2.5); say('hunt'); } }
+  if(S.t>=2.5){ S.state='mission'; setHud(true,'mission started'); showMsg('hunt',null,2.5); say('hunt'); } }
  if(S.state==='transferOut'){ S.ovAmt=Math.max(0,1-S.t/2.5); ovMat.uniforms.uScan.value=Math.sin(Math.min(1,S.t/2.5)*Math.PI);
   if(S.t>=2.5){ S.state='hq'; clearMonsters(); S.shield=maxShield(); S.health=MAXH; sphere.visible=true; sphereText.m.visible=true; humTo(0); setMusicWant(.5);
    if(S.won){ S.mission++; S.won=false; } placeScreen(); showHQ(true); write(sphereText,'go',`Missio ${S.mission} · Puncta ${S.score}`); } }
  if(S.state==='dead'&&S.t>2.5&&!S.again){ S.again=true; showMsg('again',`Puncta ${S.score} · Optimum ${S.best}`,999); }
 
- if(S.state==='mission'){ if(!frozen) S.spawnT-=dt;
+ if(S.state==='mission'){ S.mt+=dt; if(!frozen) S.spawnT-=dt;
   const alive=monsters.some(m=>!m.dead)||marks.length>0;
   if(S.queue.length&&S.spawnT<=0){ const e=S.queue[0]; if(!e.wait||!alive){ queueSpawn(e.kind); S.spawned++; e.n--; e.wait=false; if(e.n<=0)S.queue.shift(); S.spawnT=e.kind==='brute'?3:2.2;
     if(e.kind==='brute'||e.kind==='stilt'){ showMsg('target',null,3); say('target'); } } }
@@ -621,7 +628,7 @@ renderer.setAnimationLoop((time,frame)=>{ const dt=Math.min(clock.getDelta(),.05
   for(let i=m.pending.length-1;i>=0;i--){ m.pending[i].t-=dt; if(m.pending[i].t<=0){ const pd=m.pending.splice(i,1)[0]; damage(m,pd.a,pd.how); if(m.dead)break; } }
   if(m.dead)continue; if(!m.pending.length) m.mat.emissive.setHex(m.kind==='drifter'?0x1a0f33:0x000000);
   animMonster(m,m.kind,m.phase);
-  const attack=()=>{ if(S.state!=='mission')return; m.atk-=dt; if(m.atk<=0){ m.atk=1; hurt(m.dmg); } };
+  const attack=()=>{ if(S.state!=='mission')return; m.atk-=dt; if(m.atk<=0){ m.atk=1; hurt(m.dmg,MON[m.kind].name); } };
   if(m.fly){ const head=new THREE.Vector3(cam.x,cam.y-.1,cam.z); v.subVectors(head,m.g.position); const d3=v.length(); const hd=Math.hypot(v.x,v.z);
    if(d3>m.reach){ v.normalize(); const side=new THREE.Vector3(-v.z,0,v.x).multiplyScalar(m.orbit*(hd>1.6?.9:.3)); m.g.position.addScaledVector(v,m.speed*dt*(hd>1.6?.6:1)).addScaledVector(side,dt); m.g.position.y+=Math.sin(m.phase*.5)*.004; }
    else attack(); m.g.lookAt(head); continue; }
@@ -645,7 +652,7 @@ renderer.setAnimationLoop((time,frame)=>{ const dt=Math.min(clock.getDelta(),.05
   m.g.lookAt(P.x,m.g.position.y,P.z); }
 
  for(let i=spits.length-1;i>=0;i--){ const s=spits[i]; if(frozen)continue; s.mesh.position.addScaledVector(s.vel,dt); s.life-=dt;
-  if(s.mesh.position.distanceTo(new THREE.Vector3(cam.x,cam.y-.15,cam.z))<.28){ spits.splice(i,1); scene.remove(s.mesh); if(S.state==='mission') hurt(1); continue; }
+  if(s.mesh.position.distanceTo(new THREE.Vector3(cam.x,cam.y-.15,cam.z))<.28){ spits.splice(i,1); scene.remove(s.mesh); if(S.state==='mission') hurt(1,'spit'); continue; }
   if(s.life<=0||s.mesh.position.y<0){ spits.splice(i,1); scene.remove(s.mesh); } }
  for(let i=blasts.length-1;i>=0;i--){ const b=blasts[i]; b.t+=dt; b.b.scale.setScalar(.1+b.t*5); b.b.material.opacity=Math.max(0,.5-b.t*1.2); b.b.position.set(cam.x,cam.y-.3,cam.z); if(b.t>.45){ scene.remove(b.b); blasts.splice(i,1); } }
  for(let i=parts.length-1;i>=0;i--){ const p=parts[i]; p.life-=dt; p.v.y-=6*dt; p.p.position.addScaledVector(p.v,dt); p.p.scale.setScalar(Math.max(.01,p.life)); if(p.life<=0){scene.remove(p.p);parts.splice(i,1)} }
@@ -657,7 +664,12 @@ renderer.setAnimationLoop((time,frame)=>{ const dt=Math.min(clock.getDelta(),.05
 
  const follow=(mesh,d,dy,k)=>{ v.set(cam.x+fwd.x*d,cam.y+dy,cam.z+fwd.z*d); mesh.position.lerp(v,Math.min(1,dt*k)); mesh.lookAt(cam); };
  if(msg.m.visible){ follow(msg.m,1.3,-.05,4); S.msgT-=dt; if(S.msgT<=0) msg.m.visible=false; }
- if(hud.m.visible) follow(hud.m,.9,-.38,6);
+ if(hud.m.visible){ let anchor=null;   // wrist HUD: back of the left controller, or the left hand's wrist with hand tracking
+  const lc=ctrls.find(c=>c.userData.src&&!c.userData.isHand&&c.userData.hand==='left'&&c.visible);
+  if(lc) anchor=lc.localToWorld(new THREE.Vector3(0,.04,.11));
+  else { const lh=hands.find(h=>h.userData.handed==='left'); const wj=lh&&lh.joints&&lh.joints['wrist']; if(wj&&wj.visible) anchor=wj.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,.05,0)); }
+  if(anchor){ hud.m.position.copy(anchor); hud.m.scale.setScalar(.5); hud.m.lookAt(cam); }
+  else { hud.m.scale.setScalar(1); follow(hud.m,.7,-.2,6); } }
  renderer.render(scene,camera); });
 addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
 }

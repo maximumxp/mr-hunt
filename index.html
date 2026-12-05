@@ -396,7 +396,7 @@ function hudDraw(){ const {x,c}=hud, W=c.width, H=c.height; x.clearRect(0,0,W,H)
  bar(88,S.shield,maxShield(),S.shield>0?'#5fe3c0':'#2a3532',S.shield>0?t_('suitL'):t_('broken')); bar(128,S.health,MAXH,'#e8e2d6',t_('life'));
  const perks=[]; if(has('timestop'))perks.push(S.tsCool>0?`Tempus ${Math.ceil(S.tsCool)}s`:'Tempus: A'); if(has('blast'))perks.push(S.blastReady?'Scutum ●':'Scutum ○');
  x.font='400 28px Inter, sans-serif'; x.fillStyle='#9fd9c8'; x.fillText(perks.join('  ·  '),30,190);
- x.fillStyle='#7a827e'; x.font='400 24px Inter, sans-serif'; x.fillText(S.lastKill,30,228); hud.t.needsUpdate=true; }
+ x.fillStyle='#b8c0bb'; x.font='400 30px Inter, sans-serif'; x.fillText(S.lastKill,30,230); hud.t.needsUpdate=true; }
 
 // ---- touchscreen ----
 let btns=[];
@@ -440,7 +440,8 @@ function drawScreen(){ const {x,c}=scr, W=c.width, H=c.height; btns=[]; x.clearR
   lab(t_('dark'),40,600,'#ece8df','600 30px Inter, sans-serif');
   [['low',.45],['med',.7],['high',1]].forEach(([k,val],i)=>btn(40+i*200,616,185,68,t_(k),()=>{S.dark=val;store.set('mrh-dark',val);},Math.abs(S.dark-val)<.01));
   const rs=room.seen&&(room.walls.length||room.furn.length)?`${room.walls.length} ${t_('walls')}, ${room.furn.length} ${t_('furn')}`:room.bounds?t_('bounds'):t_('noroom');
-  lab(`${t_('room')}: ${rs}`,40,750,'#7a827e','400 26px Inter, sans-serif'); lab(t_('zone'),40,790,'#5a625f','400 24px Inter, sans-serif'); }
+  (S.hitLog||[]).slice(0,3).forEach((h,i)=>lab(h,40,725+i*30,'#b8c0bb','400 22px Inter, sans-serif'));
+  lab(`${t_('room')}: ${rs}`,40,818,'#7a827e','400 24px Inter, sans-serif'); }
  scr.t.needsUpdate=true; }
 function press(px,py){ for(const b of btns) if(px>=b.bx&&px<=b.bx+b.bw&&py>=b.by&&py<=b.by+b.bh){ b.act(); tone(900,.06,'square',.06); drawScreen(); return true; } return false; }
 const uvPress=lp=>press((lp.x/.6+.5)*1200,(.5-lp.y/.42)*840);
@@ -490,7 +491,7 @@ function winMission(){ hud.m.visible=false; S.state='transferOut'; S.t=0;
 const fwdOf=m=>new THREE.Vector3(Math.sin(m.face),0,Math.cos(m.face));
 function blocked(m,from){ if(m.kind!=='shielder'||!m.shUp)return false; v.set(from.x-m.g.position.x,0,from.z-m.g.position.z).normalize(); return v.dot(fwdOf(m))>.45; }
 function spark(m){ burst(m.extra.shield.getWorldPosition(new THREE.Vector3()),0x6ad2ff,6); tone(2400,.12,'square',.08,.5); }
-function damage(m,amt,how){ if(m.dead)return; S.lastKill=`${t_('hit')}: ${MON[m.kind].name} · ${how} · ${Math.hypot(m.g.position.x-cam.x,m.g.position.z-cam.z).toFixed(1)} m · rise ${m.rise.toFixed(1)}`; m.hp-=amt; tone(180,.3,'square',.15,.3); if(m.hp>0){ burst(m.body.getWorldPosition(v),0x9ffff0,5); return; }
+function damage(m,amt,how){ if(m.dead)return; S.hitLog=(S.hitLog||[]); S.lastKill=`${t_('hit')}: ${MON[m.kind].name} · ${how} · ${Math.hypot(m.g.position.x-cam.x,m.g.position.z-cam.z).toFixed(1)} m · rise ${m.rise.toFixed(1)}`; S.hitLog.unshift(S.lastKill); S.hitLog.length=Math.min(S.hitLog.length,4); m.hp-=amt; tone(180,.3,'square',.15,.3); if(m.hp>0){ burst(m.body.getWorldPosition(v),0x9ffff0,5); return; }
  m.dead=true; const col={brute:0xffb03a,stilt:0xff6a2a,drifter:0xd6ff3a,skitter:0xff5577,splitter:0xff9a3a,shielder:0x6ad2ff,spitter:0x7cff4a,lurker:0xff2a2a}[m.kind];
  burst(m.body.getWorldPosition(v),col,m.kind==='brute'?40:18); scene.remove(m.g); if(!S.practice)S.score+=MON[m.kind].pts;
  if(m.kind==='splitter'){ for(let i=0;i<3;i++){ const a=i*Math.PI*2/3; const c2=mkMonster('skitter',m.g.position.clone().add(new THREE.Vector3(Math.cos(a)*.35,0,Math.sin(a)*.35)),true); c2.atk=.8; } } }

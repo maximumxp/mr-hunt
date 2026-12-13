@@ -51,7 +51,7 @@ li{margin:4px 0}
   <div class="row"><label style="color:#9fa5a0;font-size:14px">Your name <input id="pname" maxlength="16" placeholder="Hunter" style="min-height:36px;border-radius:10px;border:1px solid #2a3532;background:#0b0f0e;color:#ece8df;padding:4px 10px"></label><button id="viewLog">View log</button></div>
   <div id="logBox" style="display:none;margin-top:10px"><textarea id="logText" readonly style="width:100%;height:260px;background:#0b0f0e;color:#d8dcd8;border:1px solid #2a3532;border-radius:12px;font:12px monospace;padding:8px"></textarea><div class="row"><button id="logCopy">Copy</button><button id="logDl">Download .txt</button><button id="logClose">Close</button></div></div>
   <p id="saveInfo" style="color:#9fd9c8;font-size:14px;margin:10px 0 0;display:none"></p>
-  <p id="ver" style="color:#6b736f;font-size:13px;margin:4px 0 0">v0.10.6</p>
+  <p id="ver" style="color:#6b736f;font-size:13px;margin:4px 0 0">v0.10.7</p>
   <details>
    <summary>How to play this prototype</summary>
    <ul>
@@ -979,7 +979,7 @@ function pickHint(){ const plan=levelPlan(S.mission).map(e=>e[0]); const o=['h1'
 function mainTarget(plan){ const sp=plan.find(e=>e[3]); if(sp) return sp[0]; let best=plan[0][0]; for(const e of plan){ if(e[1]>0&&MON[e[0]].pts>=MON[best].pts) best=e[0]; } return best; }
 const STEP={mimic:[.2,1700,.05,.04],burrower:[.3,160,.06,.08],jackal:[.15,2200,.05,.03],ceil:[.2,2400,.04,.03],wallc:[.2,2200,.04,.03],tender:[.6,-1,.02,.4],nest:[1,-1,0,.1],bloater:[.55,110,.09,.12],bear:[.75,70,.3,.16],rex:[.9,50,.38,.2],grazer:[.9,80,.2,.15],alpha:[.6,120,.24,.14],matriarch:[.3,1500,.08,.05],watcher:[1,600,.1,.07],howler:[.22,900,.08,.05],longone:[.55,300,.07,.12],choir:[.65,-1,.03,.55],skitter:[.17,2600,.05,.04],drifter:[.24,0,.035,.1],spitter:[.35,1400,.06,.05],lurker:[.14,1800,.06,.04],splitter:[.5,420,.1,.09],shielder:[.42,900,.08,.05],stilt:[.8,700,.08,.06],brute:[.7,140,.2,.12]};
 let noiseBuf=null;
-const VERSION='0.10.6';
+const VERSION='0.10.7';
 function getNoise(){ if(!noiseBuf){ noiseBuf=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1; } return noiseBuf; }
 function crunch(vol=.25,fc=900,dur=.14){ if(!ac||!master)return; try{ const s2=ac.createBufferSource(); s2.buffer=getNoise(); const f=ac.createBiquadFilter(); f.type='lowpass'; f.frequency.value=fc; const g=ac.createGain(); g.gain.setValueAtTime(vol,ac.currentTime); g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+dur); s2.connect(f).connect(g).connect(B('sfx')); s2.start(); s2.stop(ac.currentTime+dur+.02); }catch(e){} }
 function impactFx(c,hz){ tone(hz,.15,'sawtooth',.08,.5); tone(68,.22,'sine',.34,.45); crunch(.28); if(c){ buzz(c,1,70); setTimeout(()=>buzz(c,.75,60),110); } }
@@ -2139,7 +2139,7 @@ function pointInPoly(x,z,pts){ let ins=false; for(let i=0,j=pts.length-1;i<pts.l
 function resetFloor(){ if(floorDY) applyFloor(-floorDY,'reset'); floorDY=0; floorManual=true; S.floorScanDone=true; log('floor reset to the headset\'s own floor'); tone(440,.2,'sine',.12,1.2); if(sphere.visible) placeScreen(); }
 
 // ---- realistic models ----
-const REAL={rex:{url:'models/dino.glb',status:'idle',tpl:null,height:1.6,srcH:.5,baseScale:.53},skitter:{url:'models/skitter.glb',status:'idle',tpl:null,height:.3,srcH:.691,baseScale:1,lod:8}};
+const REAL={rex:{url:'models/dino.glb',status:'idle',tpl:null,height:1.6,srcH:.5,baseScale:.53},skitter:{url:'models/skitter.glb',status:'idle',tpl:null,height:.3,srcH:.691,baseScale:1,lod:8},longone:{url:'models/longone.glb',status:'idle',tpl:null,height:2.7,srcH:1.0,baseScale:1}};
 let GLTFL=null, SKU=null;
 async function loadReal(kind){ const R=REAL[kind]; if(!R||R.status!=='idle')return; R.status='loading';
  try{ if(!GLTFL){ const a=await import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js'); GLTFL=new a.GLTFLoader(); const b=await import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js'); SKU=b; }
@@ -2162,11 +2162,11 @@ function attachReal(kind,r){ const R=REAL[kind]; const inner=new THREE.Group(); 
  model.updateMatrixWorld(true); const rootInv=new THREE.Quaternion(); model.getWorldQuaternion(rootInv).invert(); const rig={};
  for(const n in bones){ const b=bones[n]; const wq=b.getWorldQuaternion(new THREE.Quaternion()).premultiply(rootInv); rig[n]={b,rest:b.quaternion.clone(),inv:wq.invert(),p0:b.position.clone()}; }
  r.real={kind,model,rig,ph:0,last:null,lastT:0,sleepK:0,roarT:0,biteT:0,flinchT:0,look:0,hp:null,atk:null,dorm:null};
- r.extra=r.extra||{}; r.extra.realInner=inner; }
+ r.extra=r.extra||{}; r.extra.realInner=inner; if(kind==='longone') setupLong(r.real); }
 const _q=new THREE.Quaternion(), _ax=new THREE.Vector3();
 function rr(R,name,axis,ang){ const j=R.rig[name]; if(!j||!ang)return; _ax.copy(axis).applyQuaternion(j.inv).normalize(); _q.setFromAxisAngle(_ax,ang); j.b.quaternion.multiply(_q); }
 const AX=new THREE.Vector3(1,0,0), AY=new THREE.Vector3(0,1,0), AZ=new THREE.Vector3(0,0,1);
-function realPose(m){ const R=m.real; if(!R||!R.model.visible)return; if(R.kind==='skitter') return realPoseSkit(m); return realPoseRex(m); }
+function realPose(m){ const R=m.real; if(!R||!R.model.visible)return; if(R.kind==='skitter') return realPoseSkit(m); if(R.kind==='longone') return realPoseLong(m); return realPoseRex(m); }
 function realLOD(){ const R=REAL.skitter; const list=monsters.filter(m=>!m.dead&&m.real&&m.real.kind==='skitter'); list.sort((a,b)=>a.g.position.distanceToSquared(cam)-b.g.position.distanceToSquared(cam)); list.forEach((m,i)=>{ const on=i<(R.lod||8); m.real.model.visible=on; m.extra.realInner.visible=!on; }); }
 let realLodT=0; function tickRealLOD(dt){ realLodT-=dt; if(realLodT<=0){ realLodT=.4; try{ realLOD(); }catch(e){} } }
 const SKLEGS=[]; // [name0,name1,name2,side,group]
@@ -2185,6 +2185,35 @@ function realPoseSkit(m){ const R=m.real; const now=performance.now()/1000, dt=M
  const fang=Math.sin(t*5)*.08; rr(R,'bone_23',AY,fang); rr(R,'bone_24',AY,-fang);
  if(R.biteT>0){ R.biteT-=dt; const u=1-R.biteT/.35; const e=u<.35?u/.35:Math.max(0,1-(u-.35)/.65); rr(R,'tripoSpine_0',AX,.28*e); if(root) root.b.position.z+=.06*e; rr(R,'bone_23',AY,-.6*e); rr(R,'bone_24',AY,.6*e); }
  if(R.flinchT>0){ R.flinchT-=dt; rr(R,'tripoSpine_0',AZ,Math.sin(t*50)*.15*(R.flinchT/.25)); } }
+const LN=n=>'mixamorig'+n;
+function setupLong(R){ const m=R.model; m.updateMatrixWorld(true); const B=n=>R.rig[LN(n)]&&R.rig[LN(n)].b;
+ for(const [side,sg] of [['Left',1],['Right',-1]]){ const a=B(side+'Arm'), h=B(side+'Hand'); if(!a||!h) continue; const pa=a.getWorldPosition(new THREE.Vector3()), ph=h.getWorldPosition(new THREE.Vector3()); const cur=ph.sub(pa).normalize();
+  const mq=m.getWorldQuaternion(new THREE.Quaternion()); const tgt=new THREE.Vector3(sg*.12,-1,.04).normalize().applyQuaternion(mq); const qw=new THREE.Quaternion().setFromUnitVectors(cur,tgt);
+  const pq=a.parent.getWorldQuaternion(new THREE.Quaternion()).invert(); const aw=a.getWorldQuaternion(new THREE.Quaternion()); a.quaternion.copy(pq.multiply(qw.multiply(aw))); R.rig[LN(side+'Arm')].rest=a.quaternion.clone();
+  const f=B(side+'ForeArm'); if(f) f.scale.set(1,1.4,1); h.scale.set(1,1/1.4*1.1,1); }
+ m.updateMatrixWorld(true); for(const n in R.rig){ const j=R.rig[n]; const mq=m.getWorldQuaternion(new THREE.Quaternion()).invert(); j.inv=j.b.getWorldQuaternion(new THREE.Quaternion()).premultiply(mq).invert(); } }
+function realPoseLong(m){ const R=m.real; const now=performance.now()/1000, dt=Math.min(.1,R.lastT?now-R.lastT:.016); R.lastT=now;
+ for(const n in R.rig){ const j=R.rig[n]; j.b.quaternion.copy(j.rest); j.b.position.copy(j.p0); }
+ const p=m.g.position; let spd=0; if(R.last){ spd=Math.hypot(p.x-R.last.x,p.z-R.last.z)/Math.max(dt,.001); } R.last=(R.last||new THREE.Vector3()).copy(p); R.spd=(R.spd||0)+(Math.min(4,spd)-(R.spd||0))*Math.min(1,dt*6);
+ if(R.hp!==null&&m.hp<R.hp) R.flinchT=.35; R.hp=m.hp; if(R.atk!==null&&m.atk>R.atk+.5) R.biteT=.45; R.atk=m.atk;
+ const t=now, a=Math.min(1,R.spd/1.4); R.ph+=R.spd*dt*2.6; const ph=R.ph; const w=m.watched?1:0; R.wk=(R.wk||0)+(w-(R.wk||0))*Math.min(1,dt*8);
+ // stride: long, slightly uneven
+ if(a>.02){ const sw=.55*a; rr(R,LN('LeftUpLeg'),AX,-Math.sin(ph)*sw); rr(R,LN('RightUpLeg'),AX,-Math.sin(ph+Math.PI+.25)*sw*1.12);
+  rr(R,LN('LeftLeg'),AX,Math.max(0,Math.cos(ph))*.9*a); rr(R,LN('RightLeg'),AX,Math.max(0,Math.cos(ph+Math.PI+.25))*.95*a);
+  rr(R,LN('LeftArm'),AX,Math.sin(ph)*.35*a); rr(R,LN('RightArm'),AX,Math.sin(ph+Math.PI)*.35*a); rr(R,LN('LeftForeArm'),AX,-.15*a); rr(R,LN('RightForeArm'),AX,-.15*a);
+  rr(R,LN('Spine'),AX,.12*a); rr(R,LN('Spine1'),AY,Math.sin(ph)*.06*a); rr(R,LN('Neck'),AX,.15*a); rr(R,LN('Head'),AZ,Math.sin(ph*.5)*.08*a);
+  const hip=R.rig[LN('Hips')]; if(hip) hip.b.position.y-=Math.abs(Math.cos(ph))*.01*a; }
+ // breathing (barely) and watched stillness: head tilt, finger twitches
+ rr(R,LN('Spine2'),AX,Math.sin(t*.9)*.01); rr(R,LN('Head'),AZ,.32*R.wk+Math.sin(t*.4)*.03*R.wk);
+ if(R.wk>.5){ R.twT=(R.twT||0)-dt; if(R.twT<=0){ R.twT=.6+Math.random()*2.2; R.tw=['Index1','Middle1','Ring1','Pinky1'][Math.floor(Math.random()*4)]; R.twS=Math.random()<.5?'Left':'Right'; R.twK=1; } }
+ if(R.twK>0){ R.twK=Math.max(0,R.twK-dt*3); rr(R,LN(R.twS+'Hand'+R.tw),AX,.6*Math.sin(R.twK*Math.PI)); rr(R,LN(R.twS+'Hand'+R.tw.replace('1','2')),AX,.5*Math.sin(R.twK*Math.PI)); }
+ // head cocks sideways when close and unwatched (before striking)
+ const d=Math.hypot(p.x-cam.x,p.z-cam.z); const ck=(!m.watched&&d<1.6)?1:0; R.ck=(R.ck||0)+(ck-(R.ck||0))*Math.min(1,dt*5); rr(R,LN('Head'),AZ,-.5*R.ck); rr(R,LN('Neck'),AX,.15*R.ck);
+ // strike: long arm swipe
+ if(R.biteT>0){ R.biteT-=dt; const u=1-R.biteT/.45; const e=u<.3?u/.3:Math.max(0,1-(u-.3)/.7); rr(R,LN('RightArm'),AX,-1.5*e); rr(R,LN('RightArm'),AZ,.5*e); rr(R,LN('RightForeArm'),AX,-.3*e); rr(R,LN('Spine1'),AY,-.35*e); rr(R,LN('Spine'),AX,.15*e); }
+ if(R.flinchT>0){ R.flinchT-=dt; const e=R.flinchT/.35; rr(R,LN('Spine1'),AX,-.2*e); rr(R,LN('Head'),AY,Math.sin(t*40)*.12*e); }
+ if(R.deadK){ const k=R.deadK; rr(R,LN('LeftUpLeg'),AX,-1.1*k); rr(R,LN('RightUpLeg'),AX,-1.0*k); rr(R,LN('LeftLeg'),AX,1.9*k); rr(R,LN('RightLeg'),AX,1.8*k); rr(R,LN('Spine'),AX,.5*k); rr(R,LN('Spine1'),AX,.3*k); rr(R,LN('Neck'),AX,.4*k); rr(R,LN('LeftArm'),AX,-.3*k); rr(R,LN('RightArm'),AX,-.3*k); const hip=R.rig[LN('Hips')]; if(hip) hip.b.position.y-=.25*k; } }
+
 function realPoseRex(m){ const R=m.real; const now=performance.now()/1000, dt=Math.min(.1,R.lastT?now-R.lastT:.016); R.lastT=now;
  for(const n in R.rig){ const j=R.rig[n]; j.b.quaternion.copy(j.rest); j.b.position.copy(j.p0); }
  R.model.scale.set(R.model.userData.s,R.model.userData.s/Math.max(.2,m.g.scale.y),R.model.userData.s);

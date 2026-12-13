@@ -51,7 +51,7 @@ li{margin:4px 0}
   <div class="row"><label style="color:#9fa5a0;font-size:14px">Your name <input id="pname" maxlength="16" placeholder="Hunter" style="min-height:36px;border-radius:10px;border:1px solid #2a3532;background:#0b0f0e;color:#ece8df;padding:4px 10px"></label><button id="viewLog">View log</button></div>
   <div id="logBox" style="display:none;margin-top:10px"><textarea id="logText" readonly style="width:100%;height:260px;background:#0b0f0e;color:#d8dcd8;border:1px solid #2a3532;border-radius:12px;font:12px monospace;padding:8px"></textarea><div class="row"><button id="logCopy">Copy</button><button id="logDl">Download .txt</button><button id="logClose">Close</button></div></div>
   <p id="saveInfo" style="color:#9fd9c8;font-size:14px;margin:10px 0 0;display:none"></p>
-  <p id="ver" style="color:#6b736f;font-size:13px;margin:4px 0 0">v0.10.8</p>
+  <p id="ver" style="color:#6b736f;font-size:13px;margin:4px 0 0">v0.10.9</p>
   <details>
    <summary>How to play this prototype</summary>
    <ul>
@@ -973,7 +973,7 @@ function pickHint(){ const plan=levelPlan(S.mission).map(e=>e[0]); const o=['h1'
 function mainTarget(plan){ const sp=plan.find(e=>e[3]); if(sp) return sp[0]; let best=plan[0][0]; for(const e of plan){ if(e[1]>0&&MON[e[0]].pts>=MON[best].pts) best=e[0]; } return best; }
 const STEP={mimic:[.2,1700,.05,.04],burrower:[.3,160,.06,.08],jackal:[.15,2200,.05,.03],ceil:[.2,2400,.04,.03],wallc:[.2,2200,.04,.03],tender:[.6,-1,.02,.4],nest:[1,-1,0,.1],bloater:[.55,110,.09,.12],bear:[.75,70,.3,.16],rex:[.9,50,.38,.2],grazer:[.9,80,.2,.15],alpha:[.6,120,.24,.14],matriarch:[.3,1500,.08,.05],watcher:[1,600,.1,.07],howler:[.22,900,.08,.05],longone:[.55,300,.07,.12],choir:[.65,-1,.03,.55],skitter:[.17,2600,.05,.04],drifter:[.24,0,.035,.1],spitter:[.35,1400,.06,.05],lurker:[.14,1800,.06,.04],splitter:[.5,420,.1,.09],shielder:[.42,900,.08,.05],stilt:[.8,700,.08,.06],brute:[.7,140,.2,.12]};
 let noiseBuf=null;
-const VERSION='0.10.8';
+const VERSION='0.10.9';
 function getNoise(){ if(!noiseBuf){ noiseBuf=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1; } return noiseBuf; }
 function crunch(vol=.25,fc=900,dur=.14){ if(!ac||!master)return; try{ const s2=ac.createBufferSource(); s2.buffer=getNoise(); const f=ac.createBiquadFilter(); f.type='lowpass'; f.frequency.value=fc; const g=ac.createGain(); g.gain.setValueAtTime(vol,ac.currentTime); g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+dur); s2.connect(f).connect(g).connect(B('sfx')); s2.start(); s2.stop(ac.currentTime+dur+.02); }catch(e){} }
 function impactFx(c,hz){ tone(hz,.15,'sawtooth',.08,.5); tone(68,.22,'sine',.34,.45); crunch(.28); if(c){ buzz(c,1,70); setTimeout(()=>buzz(c,.75,60),110); } }
@@ -2120,7 +2120,7 @@ function prewarm(){ const t0=performance.now(); const grp=new THREE.Group(); grp
   try{ const sm=new THREE.Mesh(new THREE.PlaneGeometry(.2,.2),new THREE.MeshBasicMaterial({map:splatTexture(),color:0x5a0606,transparent:true,depthWrite:false})); grp.add(sm); grp.add(mzGlow.clone()); }catch(e){}
   renderer.compile(scene,cam3()); grp.traverse(o=>{ if(o.material){ for(const mt of [].concat(o.material)) for(const key of ['map','bumpMap','normalMap','roughnessMap','emissiveMap']) if(mt[key]) try{ renderer.initTexture(mt[key]); }catch(e){} } });
  }catch(e){ log('prewarm error: '+e.message); }
- setTimeout(()=>{ scene.remove(grp); grp.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); },400); log(`pre-warm: ${n} creatures + hunters + pets ready in ${Math.round(performance.now()-t0)} ms`); }
+ setTimeout(()=>{ scene.remove(grp); grp.traverse(o=>{ if(o.geometry&&!o.isSkinnedMesh) o.geometry.dispose(); }); },400); log(`pre-warm: ${n} creatures + hunters + pets ready in ${Math.round(performance.now()-t0)} ms`); }
 function cam3(){ return renderer.xr.isPresenting?renderer.xr.getCamera():camera; }
 
 // ===================== 0.10.5: Realistic creatures (GLB), floating text in XR, floor fixes =====================
@@ -2139,7 +2139,7 @@ function pointInPoly(x,z,pts){ let ins=false; for(let i=0,j=pts.length-1;i<pts.l
 function resetFloor(){ if(floorDY) applyFloor(-floorDY,'reset'); floorDY=0; floorManual=true; S.floorScanDone=true; log('floor reset to the headset\'s own floor'); tone(440,.2,'sine',.12,1.2); if(sphere.visible) placeScreen(); }
 
 // ---- realistic models ----
-const REAL={rex:{url:'models/dino.glb',status:'idle',tpl:null,height:1.6,srcH:.5,baseScale:.53},skitter:{url:'models/skitter.glb',status:'idle',tpl:null,height:.3,srcH:.691,baseScale:1,lod:8},longone:{url:'models/longone.glb',status:'idle',tpl:null,height:2.7,srcH:1.0,baseScale:1}};
+const REAL={rex:{url:'models/dino.glb',status:'idle',tpl:null,height:1.6,srcH:.5,baseScale:.53},skitter:{url:'models/skitter.glb',status:'idle',tpl:null,height:.3,srcH:.691,baseScale:1,lod:0,ownMat:true},longone:{url:'models/longone.glb',status:'idle',tpl:null,height:2.7,srcH:1.0,baseScale:1}};
 let GLTFL=null, SKU=null;
 async function loadReal(kind){ const R=REAL[kind]; if(!R||R.status!=='idle')return; R.status='loading';
  try{ if(!GLTFL){ const a=await import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js'); GLTFL=new a.GLTFLoader(); const b=await import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js'); SKU=b; }
@@ -2158,16 +2158,17 @@ if(SET.detail==='realistic') setTimeout(()=>{ for(const k in REAL) loadReal(k); 
 function realReady(kind){ return SET.detail==='realistic'&&REAL[kind]&&REAL[kind].status==='ready'; }
 function attachReal(kind,r){ const R=REAL[kind]; const inner=new THREE.Group(); while(r.g.children.length) inner.add(r.g.children[0]); inner.scale.setScalar(R.baseScale); inner.visible=!!R.lod; r.g.add(inner);
  const model=SKU.clone(R.tpl); const s=R.height/R.srcH; if(R.lod) model.visible=false; model.scale.setScalar(s); model.userData.s=s; r.g.add(model); const bones={}; let mesh=null;
- model.traverse(o=>{ if(o.isBone) bones[o.name]=o; if(o.isMesh){ o.frustumCulled=false; o.raycast=()=>{}; mesh=o; if(SET.shadows==='real') o.castShadow=true; } });
+ model.traverse(o=>{ if(o.isBone) bones[o.name]=o; if(o.isMesh){ o.frustumCulled=false; o.raycast=()=>{}; mesh=o; if(R.ownMat&&o.material){ const om=o.material; o.material=om.clone(); if(om.map){ o.material.map=om.map.clone(); o.material.map.needsUpdate=true; } } if(SET.shadows==='real') o.castShadow=true; } });
  model.updateMatrixWorld(true); const rootInv=new THREE.Quaternion(); model.getWorldQuaternion(rootInv).invert(); const rig={};
  for(const n in bones){ const b=bones[n]; const wq=b.getWorldQuaternion(new THREE.Quaternion()).premultiply(rootInv); rig[n]={b,rest:b.quaternion.clone(),inv:wq.invert(),p0:b.position.clone()}; }
  r.real={kind,model,rig,ph:0,last:null,lastT:0,sleepK:0,roarT:0,biteT:0,flinchT:0,look:0,hp:null,atk:null,dorm:null};
- r.extra=r.extra||{}; r.extra.realInner=inner; if(kind==='longone') setupLong(r.real); }
+ r.extra=r.extra||{}; r.extra.realInner=inner; if(kind==='longone') setupLong(r.real); realDiag(kind,mesh); }
+function realDiag(kind,mesh){ const R=REAL[kind]; if(R.diag||(S.state!=='mission'&&S.state!=='transferIn'))return; R.diag=true; const mt=mesh&&mesh.material, mp=mt&&mt.map, im=mp&&mp.image; const w=im&&(im.width||im.naturalWidth)||0, h=im&&(im.height||im.naturalHeight)||0; log(`${MON[kind].name} realistic: texture ${!mp?'MISSING (no map)':w?`ok ${w}x${h} (${im.constructor&&im.constructor.name||'?'})`:'EMPTY image'}`); }
 const _q=new THREE.Quaternion(), _ax=new THREE.Vector3();
 function rr(R,name,axis,ang){ const j=R.rig[name]; if(!j||!ang)return; _ax.copy(axis).applyQuaternion(j.inv).normalize(); _q.setFromAxisAngle(_ax,ang); j.b.quaternion.multiply(_q); }
 const AX=new THREE.Vector3(1,0,0), AY=new THREE.Vector3(0,1,0), AZ=new THREE.Vector3(0,0,1);
 function realPose(m){ const R=m.real; if(!R||!R.model.visible)return; if(R.kind==='skitter') return realPoseSkit(m); if(R.kind==='longone') return realPoseLong(m); return realPoseRex(m); }
-function realLOD(){ const R=REAL.skitter; const list=monsters.filter(m=>!m.dead&&m.real&&m.real.kind==='skitter'); list.sort((a,b)=>a.g.position.distanceToSquared(cam)-b.g.position.distanceToSquared(cam)); list.forEach((m,i)=>{ const on=i<(R.lod||8); m.real.model.visible=on; m.extra.realInner.visible=!on; }); }
+function realLOD(){ const R=REAL.skitter; if(!R.lod)return; const list=monsters.filter(m=>!m.dead&&m.real&&m.real.kind==='skitter'); list.sort((a,b)=>a.g.position.distanceToSquared(cam)-b.g.position.distanceToSquared(cam)); list.forEach((m,i)=>{ const on=i<(R.lod||8); m.real.model.visible=on; m.extra.realInner.visible=!on; }); }
 let realLodT=0; function tickRealLOD(dt){ realLodT-=dt; if(realLodT<=0){ realLodT=.4; try{ realLOD(); }catch(e){} } }
 const SKLEGS=[]; // [name0,name1,name2,side,group]
 function skitLegs(R){ if(R.legs)return R.legs; const L=[]; for(const n in R.rig){ const mm=n.match(/^tripo(\d)_(Left|Right)_Limb_0$/); if(!mm)continue; const j=R.rig[n]; const b=j.b; const wp=b.getWorldPosition(new THREE.Vector3()); const lp=R.model.worldToLocal(wp.clone()); if(Math.abs(lp.x)<.1) continue; L.push({n0:n,n1:n.replace('_0','_1'),n2:n.replace('_0','_2'),side:Math.sign(lp.x),z:lp.z}); }

@@ -1502,7 +1502,7 @@ function animBotHQ(b,dt,time){ const u=b.g.userData, t2=time/1000+b.phase, arm=u
 function tickBots(dt,time){ if(!S.bots||!S.bots.length)return; const st=S.state;
  for(const b of hunters()){ if(b.sayShow>0&&st!=='mission'){ b.sayShow-=dt; if(b.sayShow<=0) b.g.userData.say.visible=false; }
   const isA=!!PERS[b.pers].animal; if(st==='mission'){ if(!b.g.visible&&!b.dead&&b.deadT===0) continue; try{ if(!b.dead&&!S.paused){ if(isA) animalTick(b,dt); else botTick(b,dt); } if(isA) animAnimal(b,dt,time,false); else animBot(b,dt,time); }catch(err){ b.errN=(b.errN||0)+1; if(b.errN===1){ log('ERROR hunter '+b.name+': '+err.message); console.error(err); } } }
-  else if((st==='hq'||st==='brief')&&b.g.visible){ try{ if(b.dead){ if(b.hqCorpse){ if(isA) animAnimal(b,dt,time,false); else animBot(b,dt,time); } continue; } for(let i=b.pending.length-1;i>=0;i--){ b.pending[i].t-=dt; if(b.pending[i].t<=0){ const pd=b.pending.splice(i,1)[0]; burst(b.g.position.clone().setY(1.1),0xbff8ff,6); botHurt(b,pd.a,pd.src); } } if(b.dead) continue; if(isA) animAnimal(b,dt,time,true); else animBotHQ(b,dt,time); }catch(err){ if(!b.errH){ b.errH=1; log('ERROR hunter HQ '+b.name+': '+err.message); } } } }
+  else if((st==='hq'||st==='brief')&&b.g.visible){ try{ if(b.dead){ if(b.hqCorpse){ if(isA) animAnimal(b,dt,time,false); else animBot(b,dt,time); } continue; } for(let i=b.pending.length-1;i>=0;i--){ b.pending[i].t-=dt; if(b.pending[i].t<=0){ const pd=b.pending.splice(i,1)[0]; burst(b.g.position.clone().setY(1.1),0xbff8ff,6); botHurt(b,pd.a,pd.src); } } if(b.dead) continue; if(isA) animAnimal(b,dt,time,true); else animBotHQ(b,dt,time); lifePose(b,dt); }catch(err){ if(!b.errH){ b.errH=1; log('ERROR hunter HQ '+b.name+': '+err.message); } } } }
  tickBotNades(dt); }
 
 // ===================== 0.9.2 systems =====================
@@ -2041,6 +2041,21 @@ function drawRoster(x,y,lab,btn){ const b=S.rosterB, P0=PERS[b.pers], es=lang===
 function grudgeChat(){ if(!S.grudge)return false; const ab=humanAlive(); if(!ab.length||Math.random()<.5)return false; const pair=pickL(GR_HQ); const a=pickL(ab); const bb=ab.filter(o=>o!==a); botSayText(a,fillN(pair[0],grudgeName())); if(bb.length) setTimeout(()=>botSayText(pickL(bb),fillN(pair[1],grudgeName())),2300); return true; }
 function grudgeFade(){ if(!S.grudge)return; S.grudge.left--; if(S.grudge.left<=0){ log(`the squad let ${S.grudge.victim}'s death go`); S.grudge=null; for(const b of hunters()) b.grudgeVictim=false; } }
 
+// ---- HQ life: hunters pet the fighting animals; animals sniff your pet ----
+S.hqLifeT=12;
+function tickHQLife(dt){ if(S.state!=='hq')return; S.hqLifeT-=dt; if(S.hqLifeT>0)return; S.hqLifeT=20+Math.random()*25;
+ const an=aliveBots().filter(b=>b.g.visible&&PERS[b.pers].animal&&b.g.userData.model&&b.g.userData.model.quad), hu=humanAlive().filter(h=>!(S.grudge&&h.grudgeVictim));
+ const opts=[]; for(const a of an){ for(const h of hu){ const d=h.g.position.distanceTo(a.g.position); if(d<3.5) opts.push(['pat',h,a,d]); } if(comp.g&&!PERCH(PET.kind)){ const d=comp.g.position.distanceTo(a.g.position); if(d<3) opts.push(['sniff',null,a,d]); } }
+ if(!opts.length)return; const o=pickL(opts);
+ if(o[0]==='pat'){ const [ ,h,a]=o; h.patA={a,t:0,dur:3.2}; animalVoice(a,'call'); a.lifeA={kind:'pat',t:0,dur:3.2,to:h.g.position.clone()}; log(`${h.name} pets ${a.name}`); }
+ else { const a=o[2]; a.lifeA={kind:'sniff',t:0,dur:3.5,to:comp.g.position.clone()}; animalVoice(a,'call'); log(`${a.name} sniffs your pet`); } }
+function lifePose(b,dt){ const u=b.g.userData;
+ if(b.patA){ const P=b.patA; P.t+=dt; const e=Math.sin(Math.min(1,P.t/P.dur)*Math.PI); const ty=Math.atan2(P.a.g.position.x-b.g.position.x,P.a.g.position.z-b.g.position.z); let dy=ty-b.yaw; while(dy>Math.PI)dy-=Math.PI*2; while(dy<-Math.PI)dy+=Math.PI*2; b.g.rotation.y=b.yaw+dy*Math.min(1,e*1.5);
+  if(u.arms&&u.arms[1]){ u.arms[1].rotation.x=-1.1*e+Math.sin(P.t*9)*.18*e; if(u.elbows&&u.elbows[1]) u.elbows[1].rotation.x=-.4*e; } if(P.t>=P.dur){ b.patA=null; b.g.rotation.y=b.yaw; } }
+ if(b.lifeA){ const A=b.lifeA, m=u.model; A.t+=dt; const e=Math.sin(Math.min(1,A.t/A.dur)*Math.PI); const ty=Math.atan2(A.to.x-b.g.position.x,A.to.z-b.g.position.z); let dy=ty-(b.yaw||0); while(dy>Math.PI)dy-=Math.PI*2; while(dy<-Math.PI)dy+=Math.PI*2;
+  if(m&&m.neck){ m.neck.rotation.y=Math.max(-.9,Math.min(.9,dy))*e; m.head.rotation.x=(A.kind==='sniff'?.45:-.2)*e+(A.kind==='sniff'?Math.sin(A.t*14)*.05*e:0); if(m.segs) m.segs.forEach((sg,i)=>sg.rotation.z=Math.sin(A.t*12+i)*.5*e); }
+  if(A.t>=A.dur) b.lifeA=null; } }
+
 function whipSim(c,dt){ const ud=c.userData; if(held(c)!=='whip'||!ud.src||ud.isHand){ ud.chain=null; return; }
  const g=ud.vis.whip, N=12, segL=(1.4+.3*up('whip','reach'))/N, sdt=Math.max(1/120,Math.min(dt,1/30));
  const anchor=c.localToWorld(new THREE.Vector3(0,0,-.06)), fwdC=new THREE.Vector3(0,0,-1).transformDirection(c.matrixWorld);
@@ -2144,7 +2159,7 @@ renderer.setAnimationLoop((time,frame)=>{ const rdt=clock.getDelta(); const dt=M
  for(let i=petHearts.length-1;i>=0;i--){ const ph=petHearts[i]; ph.t+=dt; ph.sp.position.y+=dt*.25; ph.sp.position.x+=Math.sin(ph.t*4+ph.ph)*dt*.05; ph.sp.material.opacity=Math.max(0,1-ph.t/1.8); if(ph.t>1.8){ scene.remove(ph.sp); petHearts.splice(i,1); } }
  S.ctxBorrow=false; if(S.state==='countdown') tickCountdown(dt);
  if(S.state==='mission'&&!S.paused&&!S.practice){ S.ambT=(S.ambT??(5+Math.random()*6))-dt; if(S.ambT<=0){ S.ambT=isNight()?4+Math.random()*6:6+Math.random()*9; ambientSound(); } }
- tickBlobs(); tickRealShadows(); tickMenu(); tickRecap(dt); tickGlint(dt,time); tickLasers(); if(S.state==='dying') tickDeath(dt); tickBehind(dt); tickTracks(dt); tickLowLife(dt,time); tickChatter(dt); tickPickups(dt,time); tickSic(dt); tickGore(dt);
+ tickBlobs(); tickRealShadows(); tickMenu(); tickRecap(dt); tickGlint(dt,time); tickLasers(); if(S.state==='dying') tickDeath(dt); tickBehind(dt); tickTracks(dt); tickLowLife(dt,time); tickChatter(dt); tickPickups(dt,time); tickSic(dt); tickGore(dt); tickHQLife(dt);
  if(S.state==='brief'){ brief.holo.rotation.y+=dt*.7; if(brief.model&&brief.kind) animMonster(brief.model,brief.kind,(holoPhase+=dt)*8);
   const bt=(pp,o)=>{ const lp=brief.p.m.worldToLocal(pp); const ins=Math.abs(lp.x)<.3&&Math.abs(lp.y)<.381; if(ins&&lp.z<.01&&o.bpz>=.01) briefUV(lp); o.bpz=ins?lp.z:1; };
   for(const c of ctrls){ if(c.userData.src&&!c.userData.isHand) bt(pokePoint(c),c.userData); }

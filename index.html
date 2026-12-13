@@ -51,7 +51,7 @@ li{margin:4px 0}
   <div class="row"><label style="color:#9fa5a0;font-size:14px">Your name <input id="pname" maxlength="16" placeholder="Hunter" style="min-height:36px;border-radius:10px;border:1px solid #2a3532;background:#0b0f0e;color:#ece8df;padding:4px 10px"></label><button id="viewLog">View log</button></div>
   <div id="logBox" style="display:none;margin-top:10px"><textarea id="logText" readonly style="width:100%;height:260px;background:#0b0f0e;color:#d8dcd8;border:1px solid #2a3532;border-radius:12px;font:12px monospace;padding:8px"></textarea><div class="row"><button id="logCopy">Copy</button><button id="logDl">Download .txt</button><button id="logClose">Close</button></div></div>
   <p id="saveInfo" style="color:#9fd9c8;font-size:14px;margin:10px 0 0;display:none"></p>
-  <p id="ver" style="color:#6b736f;font-size:13px;margin:4px 0 0">v0.10.10</p>
+  <p id="ver" style="color:#6b736f;font-size:13px;margin:4px 0 0">v0.10.11</p>
   <details>
    <summary>How to play this prototype</summary>
    <ul>
@@ -503,7 +503,7 @@ function jointLeg(old,mat,big){ const g2=new THREE.Group(); g2.position.copy(old
  old.parent.add(g2); old.parent.remove(old); return g2; }
 const SPINES={skitter:[5,.05],brute:[6,.12],jackal:[5,.06],bear:[0,0],rex:[9,.18],lurker:[5,.07],splitter:[4,.06],alpha:[7,.14],howler:[6,.08],burrower:[4,.05],ceil:[4,.04],wallc:[4,.04]};
 function detailize(kind,r){ const fam=KSKIN[kind]||'flesh'; const done=new Set(); const seed=Math.random()*50;
- r.g.traverse(o=>{ if(!o.isMesh||o.userData.eye)return; const mats=Array.isArray(o.material)?o.material:[o.material]; for(const m of mats) upgradeMat(m,fam,done);
+ r.g.traverse(o=>{ if(!o.isMesh||o.userData.eye||o.isSkinnedMesh||o.userData.real)return; const mats=Array.isArray(o.material)?o.material:[o.material]; for(const m of mats) upgradeMat(m,fam,done);
   const gp=o.geometry.parameters; const ty=o.geometry.type;
   const fit=(g2)=>{ o.geometry.computeBoundingBox(); const ob=o.geometry.boundingBox, os=ob.getSize(new THREE.Vector3()), oc=ob.getCenter(new THREE.Vector3()); g2.computeBoundingBox(); const ns=g2.boundingBox.getSize(new THREE.Vector3());
    if(ty==='CapsuleGeometry'){ if(os.z>os.y*1.15&&os.z>=os.x) g2.rotateX(Math.PI/2); else if(os.x>os.y*1.15) g2.rotateZ(Math.PI/2); } else if(Math.abs(os.x-ns.x)>.01||Math.abs(os.y-ns.y)>.01) return null;
@@ -544,7 +544,7 @@ function buildMonsterBase(kind){ const g=new THREE.Group(); let body, legs=[], w
   const legG=new THREE.CylinderGeometry(.018,.01,2.1,8); legG.translate(0,-1.05,0);
   for(const [lx,lz] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ const p=new THREE.Group(); p.position.set(lx*.1,2.0,lz*.1); p.add(new THREE.Mesh(legG,mat)); p.rotation.z=lx*.28; p.rotation.x=-lz*.22; g.add(p); legs.push(p); } }
  else if(kind==='alpha'||kind==='matriarch'||kind==='watcher'){ const base={alpha:'brute',matriarch:'skitter',watcher:'stilt'}[kind]; const r0=buildMonster(base); const sc={alpha:1.35,matriarch:2.5,watcher:1.3}[kind];
-  r0.mat.color.setHex({alpha:0x3a1f14,matriarch:0x5a2a55,watcher:0x241d18}[kind]); r0.g.scale.setScalar(sc); addAura(r0.g,{alpha:.55,matriarch:.2,watcher:2.05}[kind],{alpha:1.6,matriarch:1.2,watcher:1.4}[kind]); return r0; }
+  r0.mat.color.setHex({alpha:0x3a1f14,matriarch:0x5a2a55,watcher:0x241d18}[kind]); if(kind==='alpha'&&r0.real){ const mt=r0.real.mesh.material; mt.color.setRGB(.82,.5,.4); } r0.g.scale.setScalar(sc); addAura(r0.g,{alpha:.55,matriarch:.2,watcher:2.05}[kind],{alpha:1.6,matriarch:1.2,watcher:1.4}[kind]); return r0; }
  else if(kind==='howler'){ mat=M(0x3b3530,{roughness:.8});
   body=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.5,6,12).rotateX(Math.PI/2),mat); body.position.y=.55; g.add(body);
   const head=new THREE.Mesh(new THREE.SphereGeometry(.14,14,10),mat); head.position.set(0,.72,.45); g.add(head);
@@ -974,7 +974,7 @@ function pickHint(){ const plan=levelPlan(S.mission).map(e=>e[0]); const o=['h1'
 function mainTarget(plan){ const sp=plan.find(e=>e[3]); if(sp) return sp[0]; let best=plan[0][0]; for(const e of plan){ if(e[1]>0&&MON[e[0]].pts>=MON[best].pts) best=e[0]; } return best; }
 const STEP={mimic:[.2,1700,.05,.04],burrower:[.3,160,.06,.08],jackal:[.15,2200,.05,.03],ceil:[.2,2400,.04,.03],wallc:[.2,2200,.04,.03],tender:[.6,-1,.02,.4],nest:[1,-1,0,.1],bloater:[.55,110,.09,.12],bear:[.75,70,.3,.16],rex:[.9,50,.38,.2],grazer:[.9,80,.2,.15],alpha:[.6,120,.24,.14],matriarch:[.3,1500,.08,.05],watcher:[1,600,.1,.07],howler:[.22,900,.08,.05],longone:[.55,300,.07,.12],choir:[.65,-1,.03,.55],skitter:[.17,2600,.05,.04],drifter:[.24,0,.035,.1],spitter:[.35,1400,.06,.05],lurker:[.14,1800,.06,.04],splitter:[.5,420,.1,.09],shielder:[.42,900,.08,.05],stilt:[.8,700,.08,.06],brute:[.7,140,.2,.12]};
 let noiseBuf=null;
-const VERSION='0.10.10';
+const VERSION='0.10.11';
 function getNoise(){ if(!noiseBuf){ noiseBuf=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1; } return noiseBuf; }
 function crunch(vol=.25,fc=900,dur=.14){ if(!ac||!master)return; try{ const s2=ac.createBufferSource(); s2.buffer=getNoise(); const f=ac.createBiquadFilter(); f.type='lowpass'; f.frequency.value=fc; const g=ac.createGain(); g.gain.setValueAtTime(vol,ac.currentTime); g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+dur); s2.connect(f).connect(g).connect(B('sfx')); s2.start(); s2.stop(ac.currentTime+dur+.02); }catch(e){} }
 function impactFx(c,hz){ tone(hz,.15,'sawtooth',.08,.5); tone(68,.22,'sine',.34,.45); crunch(.28); if(c){ buzz(c,1,70); setTimeout(()=>buzz(c,.75,60),110); } }
@@ -2161,7 +2161,7 @@ if(SET.detail==='realistic') setTimeout(()=>{ for(const k in REAL) loadReal(k); 
 function realReady(kind){ return SET.detail==='realistic'&&REAL[kind]&&REAL[kind].status==='ready'; }
 function attachReal(kind,r){ const R=REAL[kind]; const inner=new THREE.Group(); while(r.g.children.length) inner.add(r.g.children[0]); inner.scale.setScalar(R.baseScale); inner.visible=!!R.lod; r.g.add(inner);
  const model=SKU.clone(R.tpl); const s=R.height/R.srcH; if(R.lod) model.visible=false; model.scale.setScalar(s); model.userData.s=s; r.g.add(model); const bones={}; let mesh=null;
- model.traverse(o=>{ if(o.isBone) bones[o.name]=o; if(o.isMesh){ o.frustumCulled=false; o.raycast=()=>{}; mesh=o; if(R.ownMat&&o.material){ const cl=om=>{ const nm=om.clone(); if(om.userData.u){ nm.userData.u={uFlap:{value:0},uCurl:{value:0}}; const ob=om.onBeforeCompile; nm.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,nm.userData.u); const u0=om.userData.u; om.userData.u=nm.userData.u; try{ ob(sh); } finally{ om.userData.u=u0; } }; nm.customProgramCacheKey=om.customProgramCacheKey; } if(om.map&&R.ownMat!=='share'){ nm.map=om.map.clone(); nm.map.needsUpdate=true; } return nm; }; o.material=Array.isArray(o.material)?o.material.map(cl):cl(o.material); } if(SET.shadows==='real') o.castShadow=true; } });
+ model.traverse(o=>{ if(o.isBone) bones[o.name]=o; if(o.isMesh){ o.frustumCulled=false; o.raycast=()=>{}; mesh=o; o.userData.real=true; if(R.ownMat&&o.material){ const cl=om=>{ const nm=om.clone(); if(om.userData.u){ nm.userData.u={uFlap:{value:0},uCurl:{value:0}}; const ob=om.onBeforeCompile; nm.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,nm.userData.u); const u0=om.userData.u; om.userData.u=nm.userData.u; try{ ob(sh); } finally{ om.userData.u=u0; } }; nm.customProgramCacheKey=om.customProgramCacheKey; } if(om.map&&R.ownMat!=='share'){ nm.map=om.map.clone(); nm.map.needsUpdate=true; } return nm; }; o.material=Array.isArray(o.material)?o.material.map(cl):cl(o.material); } if(SET.shadows==='real') o.castShadow=true; } });
  model.updateMatrixWorld(true); const rootInv=new THREE.Quaternion(); model.getWorldQuaternion(rootInv).invert(); const rig={};
  for(const n in bones){ const b=bones[n]; const wq=b.getWorldQuaternion(new THREE.Quaternion()).premultiply(rootInv); rig[n]={b,rest:b.quaternion.clone(),inv:wq.invert(),p0:b.position.clone()}; }
  r.real={kind,model,rig,mesh,ph:0,last:null,lastT:0,sleepK:0,roarT:0,biteT:0,flinchT:0,look:0,hp:null,atk:null,dorm:null};
@@ -2170,7 +2170,7 @@ function realDiag(kind,mesh){ const R=REAL[kind]; if(R.diag||(S.state!=='mission
 const _q=new THREE.Quaternion(), _ax=new THREE.Vector3();
 function rr(R,name,axis,ang){ const j=R.rig[name]; if(!j||!ang)return; _ax.copy(axis).applyQuaternion(j.inv).normalize(); _q.setFromAxisAngle(_ax,ang); j.b.quaternion.multiply(_q); }
 const AX=new THREE.Vector3(1,0,0), AY=new THREE.Vector3(0,1,0), AZ=new THREE.Vector3(0,0,1);
-function realPose(m){ const R=m.real; if(!R||!R.model.visible)return; if(R.kind==='skitter') return realPoseSkit(m); if(R.kind==='longone') return realPoseLong(m); if(R.kind==='mimic') return realPoseMimic(m); if(R.kind==='drifter') return realPoseDrifter(m); if(R.kind==='jackal') return realPoseJackal(m); return realPoseRex(m); }
+function realPose(m){ const R=m.real; if(!R||!R.model.visible)return; if(R.kind==='skitter') return realPoseSkit(m); if(R.kind==='longone') return realPoseLong(m); if(R.kind==='mimic') return realPoseMimic(m); if(R.kind==='drifter') return realPoseDrifter(m); if(R.kind==='jackal') return realPoseJackal(m); if(R.kind==='brute') return realPoseBrute(m); return realPoseRex(m); }
 function realLOD(){ const R=REAL.skitter; if(!R.lod)return; const list=monsters.filter(m=>!m.dead&&m.real&&m.real.kind==='skitter'); list.sort((a,b)=>a.g.position.distanceToSquared(cam)-b.g.position.distanceToSquared(cam)); list.forEach((m,i)=>{ const on=i<(R.lod||8); m.real.model.visible=on; m.extra.realInner.visible=!on; }); }
 let realLodT=0; function tickRealLOD(dt){ realLodT-=dt; if(realLodT<=0){ realLodT=.4; try{ realLOD(); }catch(e){} } }
 const SKLEGS=[]; // [name0,name1,name2,side,group]
@@ -2513,6 +2513,29 @@ function realPoseJackal(m){ const R=m.real; const now=performance.now()/1000, dt
  if(R.flinchT>0){ R.flinchT-=dt; rr(R,'tripoSpine_1',AZ,Math.sin(t*45)*.12*(R.flinchT/.3)); }
  const root=R.rig.tripoRoot; if(root) root.b.position.y+=Math.abs(Math.sin(ph))*.01*a*(1+gal);
  if(dk){ R.dT=(R.dT||0)+dt; R.model.rotation.z=dk*1.45; R.model.position.y=.1*dk*R.model.userData.s; } }
+
+// ---- 0.10.11 realistic Brute / Alpha ----
+REAL.brute={url:'models/brute.glb',status:'idle',tpl:null,height:.9,srcH:.536,baseScale:1.25,ownMat:'share'};
+const BR={FL:['bone_5','tripo0_Left_Limb_0',1],FR:['tripo0_Right_Limb_0','tripo0_Right_Limb_1',1],HL:['tripo1_Left_Limb_0','tripo1_Left_Limb_1',-1],HR:['bone_17','bone_18',-1]};
+function realPoseBrute(m){ const R=m.real; const now=performance.now()/1000, dt=Math.min(.1,R.lastT?now-R.lastT:.016); R.lastT=now; const t=now;
+ for(const n in R.rig){ const j=R.rig[n]; j.b.quaternion.copy(j.rest); j.b.position.copy(j.p0); }
+ const p=m.g.position; let spd=0; if(R.last) spd=Math.hypot(p.x-R.last.x,p.z-R.last.z)/Math.max(dt,.001); R.last=(R.last||new THREE.Vector3()).copy(p); R.spd=(R.spd||0)+(Math.min(4,spd)-(R.spd||0))*Math.min(1,dt*8);
+ if(R.atk!==null&&m.atk>R.atk+.5) R.biteT=.6; R.atk=m.atk; if(R.hp!==null&&m.hp<R.hp) R.flinchT=.3; R.hp=m.hp;
+ const run=m.charging?1:Math.min(1,Math.max(0,(R.spd-1)/1.5)); const a=Math.min(1,R.spd/.5); R.ph+=dt*(1.6+R.spd*4.5); const ph=R.ph; const dk=R.deadK||0;
+ const order=[['FL',0],['HR',0],['FR',Math.PI],['HL',Math.PI]];
+ for(const [k,o0] of order){ const [hip,knee,fr]=BR[k]; const o=o0*(1-run)+(k[0]==='F'?0:1.3)*run+(k[1]==='R'?.4:0)*run; const sw=Math.sin(ph+o), lift=Math.max(0,Math.cos(ph+o)); const amp=(.32+.3*run)*a;
+  rr(R,hip,AX,-sw*amp); rr(R,knee,AX,(fr>0?-1:1)*lift*.6*a);
+  if(dk){ const kn=Math.min(1,dk*2); if(fr>0) rr(R,knee,AX,-1.2*kn); else rr(R,knee,AX,.5*kn); } }
+ rr(R,'tripoSpine_0',AZ,Math.sin(ph)*.05*a);
+ const root=R.rig.tripoRoot; if(root) root.b.position.y+=Math.abs(Math.sin(ph))*.012*a*(1+run);
+ const low=(m.windup>0||m.charging)?1:0; R.low=(R.low||0)+(low-(R.low||0))*Math.min(1,dt*5);
+ const sway=Math.sin(t*.9+(R.seed||(R.seed=Math.random()*6)))*.22*(1-R.low)*(1-dk); rr(R,'tripoHead_1',AY,sway); rr(R,'tripoHead_1',AX,.15+.35*R.low);
+ if(!R.snT||t>R.snT){ R.snT=t+3+Math.random()*4; R.snort=.4; } if(R.snort>0){ R.snort-=dt; rr(R,'tripoHead_2',AX,-Math.sin((.4-R.snort)/.4*Math.PI)*.18); }
+ rr(R,'tripoTail_0',AY,Math.sin(t*1.7)*.2); rr(R,'tripoTail_1',AY,Math.sin(t*1.7-.6)*.25);
+ if(R.biteT>0){ R.biteT-=dt; const u=1-R.biteT/.6; const e=u<.4?u/.4:Math.max(0,1-(u-.4)/.6); const toss=u<.4?.45*e:-.6*Math.sin((u-.4)/.6*Math.PI); rr(R,'tripoHead_1',AX,toss); R.model.position.z+=.08*e; }
+ if(R.flinchT>0){ R.flinchT-=dt; rr(R,'tripoSpine_0',AZ,Math.sin(t*40)*.08*(R.flinchT/.3)); }
+ if(m.kind==='alpha'){ const mt=R.mesh.material; const want=m.charging?.75:m.windup>0?.4+.3*Math.sin(t*12):0; R.glow=(R.glow||0)+(want-(R.glow||0))*Math.min(1,dt*6); mt.emissive.setRGB(.22*R.glow,.05*R.glow,0); }
+ if(dk){ const r=Math.max(0,(dk-.35)/.65); R.model.rotation.z=r*r*1.4; R.model.position.y=-.06*Math.min(1,dk*2)*R.model.userData.s+.12*r*R.model.userData.s; } }
 
 function whipSim(c,dt){ const ud=c.userData; if(held(c)!=='whip'||!ud.src||ud.isHand){ ud.chain=null; return; }
  const g=ud.vis.whip, N=12, segL=(1.4+.3*up('whip','reach'))/N, sdt=Math.max(1/120,Math.min(dt,1/30));

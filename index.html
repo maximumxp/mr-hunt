@@ -51,7 +51,7 @@ li{margin:4px 0}
   <div class="row"><label style="color:#9fa5a0;font-size:14px">Your name <input id="pname" maxlength="16" placeholder="Hunter" style="min-height:36px;border-radius:10px;border:1px solid #2a3532;background:#0b0f0e;color:#ece8df;padding:4px 10px"></label><button id="viewLog">View log</button></div>
   <div id="logBox" style="display:none;margin-top:10px"><textarea id="logText" readonly style="width:100%;height:260px;background:#0b0f0e;color:#d8dcd8;border:1px solid #2a3532;border-radius:12px;font:12px monospace;padding:8px"></textarea><div class="row"><button id="logCopy">Copy</button><button id="logDl">Download .txt</button><button id="logClose">Close</button></div></div>
   <p id="saveInfo" style="color:#9fd9c8;font-size:14px;margin:10px 0 0;display:none"></p>
-  <p id="ver" style="color:#6b736f;font-size:13px;margin:4px 0 0">v0.14.1</p>
+  <p id="ver" style="color:#6b736f;font-size:13px;margin:4px 0 0">v0.14.2</p>
   <details>
    <summary>How to play this prototype</summary>
    <ul>
@@ -226,7 +226,7 @@ const MON={
  brute:{name:'Brute',hp:5,rad:.47,speed:.52,dmg:3,reach:.8,pts:3,
   info:{en:'About 1.1 m tall, horned and heavy. Comes from far away, slowly. 5 HP. Hits for 3.',es:'Unos 1,1 m, con cuernos y pesado. Viene de lejos, despacio. 5 de vida. Pega 3.'}},
  alpha:{name:'Brute Alpha',hp:10,rad:.62,speed:.58,dmg:4,reach:1.0,pts:8,special:true,
-  info:{en:'A Brute that skipped no meals. When you are 3 to 5 m away it lowers its horns, glows and charges in a straight line. Step aside and it keeps going. 10 HP, hits for 4.',es:'Un Brute que no se saltó ninguna comida. Cuando estás a 3–5 m baja los cuernos, brilla y embiste en línea recta. Hazte a un lado y sigue de largo. 10 de vida, pega 4.'}},
+  info:{en:'A Brute that skipped no meals. When you are 3 to 5 m away it lowers its horns, glows and charges in a straight line. Step aside: if it misses, it is stunned for 3 seconds. It lowers its head before each bite. 10 HP, charge 4, bite 3.',es:'Un Brute que no se saltó ninguna comida. Cuando estás a 3–5 m baja los cuernos, brilla y embiste en línea recta. Hazte a un lado: si falla, queda aturdido 3 segundos. Baja la cabeza antes de cada mordida. 10 de vida, embestida 4, mordida 3.'}},
  matriarch:{name:'Skitterer Matriarch',hp:8,rad:.5,speed:.4,dmg:2,reach:.8,pts:8,special:true,
   info:{en:'Twice a Skitterer\'s size and never alone: every 4 seconds she drops another one. Kill her fast or drown in children. 8 HP, bites for 2.',es:'El doble de grande que un Skitterer y nunca está sola: cada 4 segundos suelta otro. Mátala rápido o te ahogarás en hijos. 8 de vida, muerde 2.'}},
  watcher:{name:'Stilt Watcher',hp:6,rad:.34,speed:.35,dmg:3,reach:1.1,pts:8,special:true,
@@ -415,7 +415,7 @@ const ITEMS={
  eshield:{name:{en:'Energy shield',es:'Escudo de energía'},slot:'hand',cost:16,group:'weapons',desc:{en:'Raise it toward an attack to block it.',es:'Levántalo hacia un ataque para bloquearlo.'}},
  sentry:{name:{en:'Sentry',es:'Torreta'},slot:'hand',cost:24,group:'weapons',desc:{en:'Pull the trigger to place it on the floor. One per mission.',es:'Aprieta el gatillo para colocarla en el piso. Una por misión.'}},
  mines:{name:{en:'Proximity mines',es:'Minas de proximidad'},slot:'hand',cost:18,group:'weapons',desc:{en:'Pull the trigger to drop one on the floor. 3 per mission.',es:'Aprieta el gatillo para dejar una en el piso. 3 por misión.'}},
- plating:{name:{en:'Plated suit',es:'Traje blindado'},slot:'body',cost:12,group:'gear',desc:{en:'Suit shield 5 to 8.',es:'Escudo del traje de 5 a 8.'}},
+ plating:{name:{en:'Plated suit',es:'Traje blindado'},slot:'body',cost:12,group:'gear',desc:{en:'Suit shield 5 to 8. Creature hits do 1 less, never below 1.',es:'Escudo del traje de 5 a 8. Los golpes de criaturas hacen 1 menos, nunca menos de 1.'}},
  stomp:{name:{en:'Stomp boots',es:'Botas de pisotón'},slot:'feet',cost:14,group:'gear',desc:{en:'Squat quickly and stand: a shockwave around your feet.',es:'Agáchate rápido y párate: una onda alrededor de tus pies.'}},
  blast:{name:{en:'Blast shield',es:'Escudo explosivo'},slot:'perk',cost:25,group:'perks',desc:{en:'Absorbs one hit per mission and blows creatures 1 m back.',es:'Absorbe un golpe por misión y empuja a las criaturas 1 m.'}},
  timestop:{name:{en:'Bullet time',es:'Tiempo bala'},slot:'perk',cost:35,group:'perks',desc:{en:'Press A or X: creatures freeze for 2 s. 15 s cooldown.',es:'Pulsa A o X: las criaturas se congelan 2 s. 15 s de espera.'}},
@@ -1033,7 +1033,7 @@ function pickHint(){ const plan=levelPlan(S.mission).map(e=>e[0]); const o=['h1'
 function mainTarget(plan){ const sp=plan.find(e=>e[3]); if(sp) return sp[0]; let best=plan[0][0]; for(const e of plan){ if(e[1]>0&&MON[e[0]].pts>=MON[best].pts) best=e[0]; } return best; }
 const STEP={reflection:[.55,900,.03,.10],lamplighter:[.6,300,.08,.10],archivist:[.22,1500,.05,.05],carousel:[.35,220,.14,.12],passenger:[.42,420,.08,.10],thaw:[.7,75,.26,.18],mimic:[.2,1700,.05,.04],burrower:[.3,160,.06,.08],jackal:[.15,2200,.05,.03],ceil:[.2,2400,.04,.03],wallc:[.2,2200,.04,.03],tender:[.6,-1,.02,.4],nest:[1,-1,0,.1],bloater:[.55,110,.09,.12],bear:[.75,70,.3,.16],rex:[.9,50,.38,.2],grazer:[.9,80,.2,.15],alpha:[.6,120,.24,.14],matriarch:[.3,1500,.08,.05],watcher:[1,600,.1,.07],howler:[.22,900,.08,.05],longone:[.55,300,.07,.12],choir:[.65,-1,.03,.55],skitter:[.17,2600,.05,.04],drifter:[.24,0,.035,.1],spitter:[.35,1400,.06,.05],lurker:[.14,1800,.06,.04],splitter:[.5,420,.1,.09],shielder:[.42,900,.08,.05],stilt:[.8,700,.08,.06],brute:[.7,140,.2,.12]};
 let noiseBuf=null;
-const VERSION='0.14.1';
+const VERSION='0.14.2';
 function getNoise(){ if(!noiseBuf){ noiseBuf=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1; } return noiseBuf; }
 function crunch(vol=.25,fc=900,dur=.14){ if(!ac||!master)return; try{ const s2=ac.createBufferSource(); s2.buffer=getNoise(); const f=ac.createBiquadFilter(); f.type='lowpass'; f.frequency.value=fc; const g=ac.createGain(); g.gain.setValueAtTime(vol,ac.currentTime); g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+dur); s2.connect(f).connect(g).connect(B('sfx')); s2.start(); s2.stop(ac.currentTime+dur+.02); }catch(e){} }
 function impactFx(c,hz){ tone(hz,.15,'sawtooth',.08,.5); tone(68,.22,'sine',.34,.45); crunch(.28); if(c){ buzz(c,1,70); setTimeout(()=>buzz(c,.75,60),110); } }
@@ -1177,7 +1177,7 @@ function wake(m,why){ if(!m.dormant)return; m.dormant=false; m.g.rotation.set(0,
 function showHitDir(from){ if(!from||SET.flash==='off')return; const lp=from.clone().sub(cam).applyQuaternion(q.clone().invert()); const a=Math.atan2(lp.x,-lp.z); hitInd.a=a; hitInd.t=.9; }
 function shieldBlocks(from){ for(const c of ctrls){ if(held(c)!=='eshield'||!c.userData.src)continue; const sp=c.userData.vis.eshield.getWorldPosition(new THREE.Vector3()); if(sp.distanceTo(cam)>.9)continue;
   const nrm=new THREE.Vector3(0,0,1).applyQuaternion(c.userData.vis.eshield.getWorldQuaternion(new THREE.Quaternion())); const dir=from.clone().sub(sp).normalize(); if(Math.abs(nrm.dot(dir))>.5&&dir.dot(sp.clone().sub(cam).normalize())>.2){ buzz(c,1,80); tone(1800,.15,'triangle',.12,.6); return true; } } return false; }
-function hurt(d,src,from){ if(S.god)return; if(from&&!/area|panicked|fired/.test(String(src))&&shieldTake(d,src)) return; S.lastHitBy=src; if(from&&shieldBlocks(from)){ log(`energy shield blocked ${src}`); return; } showHitDir(from); if(S.blastReady){ S.blastReady=false; blast(); log(`blast shield absorbed ${d} from ${src}`); return; } log(`you took ${d} from ${src}`); S.dmgTaken+=d; if(S.ms) S.ms.dmg+=d;
+function hurt(d,src,from){ if(S.god)return; if(from&&!/area|panicked|fired/.test(String(src))&&shieldTake(d,src)) return; S.lastHitBy=src; if(from&&shieldBlocks(from)){ log(`energy shield blocked ${src}`); return; } showHitDir(from); if(S.blastReady){ S.blastReady=false; blast(); log(`blast shield absorbed ${d} from ${src}`); return; } if(S.equip.body==='plating'&&d>1&&!/friendly|rebel|panicked|your own|outside/.test(String(src))) d-=1; log(`you took ${d} from ${src}`); S.dmgTaken+=d; if(S.ms) S.ms.dmg+=d;
  if(S.shield>0){ S.shield=Math.max(0,S.shield-d); if(S.shield===0){S.suitBroke=true;tone(800,.4,'square',.15,.2);} } else S.health=Math.max(0,S.health-d); S.hit=1; S.runDmg+=d; tone(120,.2,'sawtooth',.2,.5); if(S.health<=0&&has('secondwind')&&!S.swUsed){ S.swUsed=true; S.health=1; log('second wind!'); tone(300,.8,'sine',.3,2); return; } if(S.health<=0){ if(S.practice||S.secondLife) die(); else startDeath('dead'); } }
 function clearMonsters(){ clearTracks(); clearSplats(); restoreLoadout(); botNades.forEach(n=>scene.remove(n.mesh)); botNades.length=0; for(const a of [spears,discs]) { for(const x of a) scene.remove(x.mesh); a.length=0; } for(const x of sentries) scene.remove(x.g); sentries.length=0; for(const x of minesArr) scene.remove(x.g); minesArr.length=0; for(const x of cracks) scene.remove(x.m); cracks.length=0; for(const f of fxRings) f.m.g.remove(f.ring); fxRings.length=0; for(const c of ctrls){ c.userData.spearOut=false; c.userData.discOut=false; c.userData.charge=0; c.userData.spearHits=0; c.userData.spearBrk=0; c.userData.chain=null; } for(const n of nets) scene.remove(n.mesh); nets.length=0; for(const n of nades) scene.remove(n.mesh); nades.length=0; for(const c of ctrls){ c.userData.grab=null; c.userData.nade=false; } const n=monsters.filter(m=>!m.dead).length; if(n) log(`cleared ${n} monster(s) (mission ended)`); for(const m of monsters) scene.remove(m.g); monsters.length=0; for(const k of marks) scene.remove(k.mk); marks.length=0; for(const s of spits) scene.remove(s.mesh); spits.length=0; S.queue=[]; }
 function die(){ log('— you died —'); clearMonsters(); setHud(false,'you died'); humTo(0); tone(200,1.6,'sawtooth',.25,.1);
@@ -2798,7 +2798,7 @@ function realPoseDrifter(m){ const R=m.real; const now=performance.now()/1000, d
  if(R.atk!==null&&m.atk>R.atk+.3) R.stingT=.5; R.atk=m.atk; if(R.stingT>0) R.stingT-=dt; const near=Math.hypot(p.x-cam.x,p.z-cam.z)<.8?1:0; R.curl=(R.curl||0)+(((R.stingT>0?1:0)||near)*.9-(R.curl||0))*Math.min(1,dt*6); u.uCurl.value=R.curl*(1-dk);
  R.model.position.y=Math.sin(t*3+(R.seed||0))*.025*(1-dk); R.model.rotation.set(R.curl*.25,0,Math.max(-.6,Math.min(.6,R.bank))+dk*t*9); }
 const JK={FL:'tripo0_Left_Limb_',FR:'tripo0_Right_Limb_',HL:'tripo1_Left_Limb_',HR:'tripo1_Right_Limb_'};
-function realPoseJackal(m){ const R=m.real; const now=performance.now()/1000, dt=Math.min(.1,R.lastT?now-R.lastT:.016); R.lastT=now; const t=now;
+function realPoseJackal(m){ const R=m.real; if(R.pz0===undefined) R.pz0=R.model.position.z; R.model.position.z=R.pz0; const now=performance.now()/1000, dt=Math.min(.1,R.lastT?now-R.lastT:.016); R.lastT=now; const t=now;
  for(const n in R.rig){ const j=R.rig[n]; j.b.quaternion.copy(j.rest); j.b.position.copy(j.p0); }
  const p=m.g.position; let spd=0; if(R.last) spd=Math.hypot(p.x-R.last.x,p.z-R.last.z)/Math.max(dt,.001); R.last=(R.last||new THREE.Vector3()).copy(p); R.spd=(R.spd||0)+(Math.min(4,spd)-(R.spd||0))*Math.min(1,dt*8);
  if(R.atk!==null&&m.atk>R.atk+.5) R.biteT=.45; R.atk=m.atk; if(R.hp!==null&&m.hp<R.hp) R.flinchT=.3; R.hp=m.hp;
@@ -2820,7 +2820,7 @@ function realPoseJackal(m){ const R=m.real; const now=performance.now()/1000, dt
 // ---- 0.10.11 realistic Brute / Alpha ----
 REAL.brute={url:'models/brute.glb',status:'idle',tpl:null,height:.9,srcH:.536,baseScale:1.25,ownMat:'share'};
 const BR={FL:['bone_5','tripo0_Left_Limb_0',1],FR:['tripo0_Right_Limb_0','tripo0_Right_Limb_1',1],HL:['tripo1_Left_Limb_0','tripo1_Left_Limb_1',-1],HR:['bone_17','bone_18',-1]};
-function realPoseBrute(m){ const R=m.real; const now=performance.now()/1000, dt=Math.min(.1,R.lastT?now-R.lastT:.016); R.lastT=now; const t=now;
+function realPoseBrute(m){ const R=m.real; if(R.pz0===undefined) R.pz0=R.model.position.z; R.model.position.z=R.pz0; const now=performance.now()/1000, dt=Math.min(.1,R.lastT?now-R.lastT:.016); R.lastT=now; const t=now;
  for(const n in R.rig){ const j=R.rig[n]; j.b.quaternion.copy(j.rest); j.b.position.copy(j.p0); }
  const p=m.g.position; let spd=0; if(R.last) spd=Math.hypot(p.x-R.last.x,p.z-R.last.z)/Math.max(dt,.001); R.last=(R.last||new THREE.Vector3()).copy(p); R.spd=(R.spd||0)+(Math.min(4,spd)-(R.spd||0))*Math.min(1,dt*8);
  if(R.atk!==null&&m.atk>R.atk+.5) R.biteT=.6; R.atk=m.atk; if(R.hp!==null&&m.hp<R.hp) R.flinchT=.3; R.hp=m.hp;
@@ -2837,6 +2837,7 @@ function realPoseBrute(m){ const R=m.real; const now=performance.now()/1000, dt=
  rr(R,'tripoTail_0',AY,Math.sin(t*1.7)*.2); rr(R,'tripoTail_1',AY,Math.sin(t*1.7-.6)*.25);
  if(R.biteT>0){ R.biteT-=dt; const u=1-R.biteT/.6; const e=u<.4?u/.4:Math.max(0,1-(u-.4)/.6); const toss=u<.4?.45*e:-.6*Math.sin((u-.4)/.6*Math.PI); rr(R,'tripoHead_1',AX,toss); R.model.position.z+=.08*e; }
  if(R.flinchT>0){ R.flinchT-=dt; rr(R,'tripoSpine_0',AZ,Math.sin(t*40)*.08*(R.flinchT/.3)); }
+ if(m.kind==='alpha'){ const bw=m.biteW>0?1:0; R.bw=(R.bw||0)+(bw-(R.bw||0))*Math.min(1,dt*9); rr(R,'tripoHead_1',AX,.6*R.bw); const dz=m.daze>0?1:0; R.dz=(R.dz||0)+(dz-(R.dz||0))*Math.min(1,dt*4); if(R.dz>.01){ rr(R,'tripoHead_1',AX,.55*R.dz); rr(R,'tripoHead_1',AY,Math.sin(t*3)*.35*R.dz); rr(R,'tripoSpine_0',AZ,Math.sin(t*2.2)*.12*R.dz); } }
  if(m.kind==='alpha'){ const mt=R.mesh.material; const want=m.charging?.75:m.windup>0?.4+.3*Math.sin(t*12):0; R.glow=(R.glow||0)+(want-(R.glow||0))*Math.min(1,dt*6); mt.emissive.setRGB(.22*R.glow,.05*R.glow,0); }
  if(dk){ const r=Math.max(0,(dk-.35)/.65); R.model.rotation.z=r*r*1.4; R.model.position.y=-.06*Math.min(1,dk*2)*R.model.userData.s+.12*r*R.model.userData.s; } }
 
@@ -3122,13 +3123,13 @@ function tickMon113(dt){ if(S.state!=='mission'||S.paused||S.freeze>0) return; c
   if(m.retreatT>0){ m.retreatT-=dt; m.netT=Math.max(m.netT||0,.05); const tender=monsters.find(o=>!o.dead&&o.kind==='tender'); let dir; if(tender) dir=tender.g.position.clone().sub(mp).setY(0); else { const th=nearestThreatTo(mp); dir=mp.clone().sub(th.p).setY(0); } if(dir.lengthSq()>.01){ dir.normalize(); const np=mp.clone().addScaledVector(dir,(m.speed0??m.speed)*1.2*dt); if(inRoomM(np,.2)){ mp.copy(np); m.yaw=Math.atan2(dir.x,dir.z); m.g.rotation.y=m.yaw; } } }
   // grabs
   const G=GRABBERS[m.kind]; m.grabCd=Math.max(0,(m.grabCd??6)-dt);
-  if(G&&!m.grab&&m.grabCd<=0&&m.tgt&&!m.tgt.dead&&!m.tgt.grabbed&&!m.tgt.downed&&!(m.topT>0)&&!(m.retreatT>0)){ const d=m.tgt.g.position.distanceTo(mp); if(d<(m.rad||.5)+.75&&Math.random()<dt*.9){ const b=m.tgt; m.grab={b,t:0,dur:G.dur,hp0:m.hp,tick:1}; m.grabCd=14; b.grabbed=m; b.pending=[]; m.netT=Math.max(m.netT||0,G.dur+.2); botVoice(b,'pain'); cry(m,'wake'); log(`${MON[m.kind].name} grabs ${b.name}!`); } }
+  if(G&&!m.grab&&!(m.daze>0)&&!(m.back>0)&&!(m.biteW>0)&&!m.charging&&m.grabCd<=0&&m.tgt&&!m.tgt.dead&&!m.tgt.grabbed&&!m.tgt.downed&&!(m.topT>0)&&!(m.retreatT>0)){ const d=m.tgt.g.position.distanceTo(mp); if(d<(m.rad||.5)+.75&&Math.random()<dt*.9){ const b=m.tgt; m.grab={b,t:0,dur:G.dur,hp0:m.hp,tick:1}; m.grabCd=14; b.grabbed=m; b.pending=[]; m.netT=Math.max(m.netT||0,G.dur+.2); botVoice(b,'pain'); cry(m,'wake'); log(`${MON[m.kind].name} grabs ${b.name}!`); } }
   if(m.grab){ const g=m.grab, b=g.b; g.t+=dt; m.netT=Math.max(m.netT||0,.1); const broke=(g.hp0-m.hp)>=(m.maxHp||m.hp)*.2; if(b.dead||broke||g.t>=g.dur){ releaseGrab(m,broke); } else { g.tick-=dt; if(g.tick<=0){ g.tick=1; botHurt(b,1,MON[m.kind].name+(m.kind==='rex'?' bite':m.kind==='longone'?' squeeze':' horns')); splat(b.g.position.clone(),0x5a0606,.12); } } }
   // feeding
   if(FEEDERS.includes(m.kind)&&!m.grab&&!m.isTarget&&!(m.retreatT>0)){ const th=nearestThreatTo(mp); if(!m.feed&&th.d>3.5&&Math.random()<dt*.3){ const body=hunters().find(b=>b.dead&&!b.simDead&&b.g.visible&&b.g.position.distanceTo(mp)<6&&!b.eatenBy); if(body){ m.feed={b:body,t:0}; body.eatenBy=m; log(`${MON[m.kind].name} feeds on ${body.name}`); } }
    if(m.feed){ const F=m.feed; if(th.d<2.5||F.t>14||!F.b.g.visible){ F.b.eatenBy=null; m.feed=null; cry(m,'wake'); } else { m.netT=Math.max(m.netT||0,.05); const bp=F.b.g.position; const dv=bp.clone().sub(mp).setY(0); const dd=dv.length(); if(dd>(m.rad||.4)+.35){ dv.normalize(); mp.addScaledVector(dv,(m.speed0??m.speed)*dt); m.yaw=Math.atan2(dv.x,dv.z); m.g.rotation.y=m.yaw; } else { F.t+=dt; F.bite=(F.bite??0)-dt; if(F.bite<=0){ F.bite=1.1+Math.random()*.6; burst(bp.clone().setY(.25),0x5a0606,6); splat(bp.clone(),0x5a0606,.1+Math.random()*.1); try{ spatialTone(bp,70+Math.random()*30,.15,'sawtooth',.14,.4); }catch(e){} } } } } }
   // roars
-  if(ROARERS.includes(m.kind)&&!m.grab&&!m.feed){ m.roarCd=Math.max(0,(m.roarCd??2)-dt); const th=nearestThreatTo(mp); if(m.roarCd<=0&&th.d<5.5&&th.d>1.5&&!(m.windup>0)&&!m.charging){ m.roarCd=16+Math.random()*8; m.roarT=1.1; m.netT=Math.max(m.netT||0,1.1); cry(m,'wake'); log(`${MON[m.kind].name} roars`); } if(m.roarT>0) m.roarT-=dt; }
+  if(ROARERS.includes(m.kind)&&!m.grab&&!m.feed){ m.roarCd=Math.max(0,(m.roarCd??2)-dt); const th=nearestThreatTo(mp); if(m.roarCd<=0&&th.d<5.5&&th.d>1.5&&!(m.windup>0)&&!m.charging&&!(m.daze>0)&&!(m.back>0)&&!(m.biteW>0)){ m.roarCd=16+Math.random()*8; m.roarT=1.1; m.netT=Math.max(m.netT||0,1.1); cry(m,'wake'); log(`${MON[m.kind].name} roars`); } if(m.roarT>0) m.roarT-=dt; }
   // jackal growl behind you
   if(m.kind==='jackal'&&!m.tgt){ const to=new THREE.Vector3(mp.x-cam.x,0,mp.z-cam.z); const d=to.length(); const f=new THREE.Vector3(fwd.x,0,fwd.z).normalize(); if(d<2.6&&f.dot(to.normalize())<-.2&&tNow-(m.growlT||-9)>4){ m.growlT=tNow; m.atk=Math.max(m.atk||0,.7); try{ spatialTone(mp,95,.6,'sawtooth',.18,.25); spatialTone(mp,120,.5,'square',.06,.3); }catch(e){} } }
   // skitterer rides a hunter
@@ -3493,6 +3494,7 @@ function monSep115(dt){ if(S.state!=='mission'&&S.state!=='dying') return; const
 function chargeStep115(m,P,stp,AL){ const nx=m.g.position.clone().addScaledVector(m.chDir,stp); const stopD=bodyFront(m)+.5; const dNow=Math.hypot(P.x-m.g.position.x,P.z-m.g.position.z);
  if(dNow<=stopD) return 'hit'; const dN=Math.hypot(P.x-nx.x,P.z-nx.z); if(dN<stopD){ const back=stopD-dN; nx.addScaledVector(m.chDir,-back); m.g.position.copy(nx); return 'hit'; }
  if(floorPoly()&&!inRoomM(nx.clone().setY(0),Math.min(.5,bodyFront(m)*.6))) return 'stop'; m.g.position.copy(nx); return null; }
+const BULLW=.75, alphaDmg=(m,ch)=>ch?(m.ruthless||P14.on?5:4):3;
 function skidBack115(m){ m.skid={dir:m.chDir.clone().negate().setY(0).normalize(),left:.6}; }
 
 // ---- HQ spread ----
@@ -4194,7 +4196,7 @@ renderer.setAnimationLoop((time,frame)=>{ const rdt=clock.getDelta(); const dt=M
 
  const P=new THREE.Vector3(cam.x,0,cam.z), PP=P, camP=cam;
  const adren=has('adrenaline')&&S.state==='mission'&&S.health<=3&&!S.paused; if(adren){ S.hbT=(S.hbT||0)-dt; if(S.hbT<=0){ S.hbT=.8; tone(55,.14,'sine',.35,.7); setTimeout(()=>tone(48,.12,'sine',.28,.7),170); } if(!S.adrenOn){ S.adrenOn=true; log('adrenaline!'); } } else S.adrenOn=false;
- ((dt)=>{ for(const m of monsters){ if(m.dead)continue; try{ const tg=pickTarget(m,dt); const P=tg?tg.g.position.clone().setY(0):PP; const cam=tg?tg.g.position.clone().setY(1.5*(tg.g.userData.sc||1)):camP; const hitT=(d,src,from)=>{ if(m.dmgMul) d=Math.round(d*m.dmgMul); if(tg){ botHurt(tg,d,MON[m.kind].name); return; } if(defenderBlock(from))return; hurt(d,src,from); }; m.mc=Math.max(0,m.mc-dt);
+ ((dt)=>{ for(const m of monsters){ if(m.dead)continue; try{ const tg=pickTarget(m,dt); const P=tg?tg.g.position.clone().setY(0):PP; const cam=tg?tg.g.position.clone().setY(1.5*(tg.g.userData.sc||1)):camP; const hitT=(d,src,from)=>{ if(m.dmgMul&&m.kind!=='alpha') d=Math.round(d*m.dmgMul); if(tg){ botHurt(tg,d,MON[m.kind].name); return; } if(defenderBlock(from))return; hurt(d,src,from); }; m.mc=Math.max(0,m.mc-dt);
   if(m.enterT>0){ m.enterT-=dt; if(Math.random()<dt*.7) cry(m,'idle'); stepSound(m,dt); face(m,P.x,P.z); continue; }
   if(m.furn&&m.rise>=1&&!m.dormant&&!S.paused&&!(S.freeze>0)&&!m.netT&&tickFurn(m,dt,PP)){ m.phase+=dt*4; animMonster(m,m.kind,m.phase); stepSound(m,dt); continue; }
   if(m.grabbed){ const gc=m.grabbed; const hp=gc.localToWorld(new THREE.Vector3(0,0,-.1)); const off=m.body.getWorldPosition(new THREE.Vector3()).sub(m.g.position); m.g.position.copy(hp).sub(off); m.g.rotation.set(Math.sin(m.phase*3)*.4,m.g.rotation.y+.05,Math.cos(m.phase*2.6)*.4); m.phase+=dt*10; animMonster(m,m.kind,m.phase*2);
@@ -4239,7 +4241,19 @@ renderer.setAnimationLoop((time,frame)=>{ const rdt=clock.getDelta(); const dt=M
   if(MON[m.kind].trial){ ai14(m,dt,P,dist,v,hitT); continue; }
   if(m.kind==='watcher'){ m.eyeT+=dt; const on=(m.eyeT%5)<2; if(on!==m.eyeOn){ m.eyeOn=on; spatialTone(m.body.getWorldPosition(new THREE.Vector3()),on?900:300,.2,'triangle',.08,on?1.5:.6); } m.extra.eyeMat.color.setHex(on?0xffe24a:0x2a0e04); }
   if(m.kind==='matriarch'){ m.brood-=dt; if(m.brood<=0){ m.brood=4; if(monsters.filter(o=>!o.dead&&o.kind==='skitter').length<6){ const a=Math.random()*Math.PI*2; const c2=mkMonster('skitter',m.g.position.clone().add(new THREE.Vector3(Math.cos(a)*.6,0,Math.sin(a)*.6)),true); c2.atk=1; log('Matriarch dropped a Skitterer'); spatialTone(m.g.position,500,.3,'square',.06,.5); } } }
-  if(m.kind==='alpha'||m.kind==='brute'){ const AL=m.kind==='alpha'; m.chCd-=dt;
+  if(m.kind==='alpha'){ if(!m.charging) m.chCd-=dt;
+   if(m.daze>0){ m.daze-=dt; m.windup=0; m.biteW=0; m.dzT=(m.dzT||0)-dt; if(m.dzT<=0){ m.dzT=.55; burst(m.body.getWorldPosition(new THREE.Vector3()).setY(1.35*m.g.scale.y),0xfff0b0,5); } if(m.daze<=0) cry(m,'wake'); continue; }
+   if(m.back>0){ m.back-=dt; face(m,P.x,P.z); const nb=m.g.position.clone().addScaledVector(v,-.55*dt); if(!m.skid&&dist<3.2&&(!floorPoly()||inRoomM(nb.clone().setY(0),.3))) m.g.position.copy(nb); continue; }
+   if(m.charging){ const stp=3.8*dt, gx=P.x-m.g.position.x, gz=P.z-m.g.position.z, along=gx*m.chDir.x+gz*m.chDir.z, lat=Math.abs(gx*m.chDir.z-gz*m.chDir.x); m.chLeft-=stp; m.legs.forEach((l,i)=>l.rotation.x=Math.sin(m.phase*2+i*Math.PI/2)*.9);
+    if(along>-.1&&along<=bodyFront(m)+.5&&lat<BULLW){ m.charging=false; m.chCd=5; hitT(alphaDmg(m,true),'Brute Alpha charge',m.g.position.clone()); skidBack115(m); m.back=2; m.biteCd=0; continue; }
+    const nx=m.g.position.clone().addScaledVector(m.chDir,stp); const wall=floorPoly()&&!inRoomM(nx.clone().setY(0),Math.min(.5,bodyFront(m)*.6));
+    if(wall||m.chLeft<=0){ m.charging=false; m.chCd=5; m.daze=3; m.dzT=0; log('Brute Alpha missed and is stunned'); spatialTone(m.g.position,60,.5,'square',.3,.5); burst(m.g.position.clone().setY(.3),0xb9a98c,14); } else m.g.position.copy(nx); continue; }
+   if(m.windup>0){ m.windup-=dt; m.mat.emissive.setHex(0x772000); if(m.windup>.5||!m.chDir){ face(m,P.x,P.z); m.chDir=v.clone(); } if(m.windup<=0){ m.charging=true; m.chLeft=Math.min(7,dist+2); spatialTone(m.g.position,70,.6,'sawtooth',.3,.5); log('Brute Alpha charges'); } continue; }
+   if(m.biteW>0){ m.biteW-=dt; m.mat.emissive.setHex(0x441000); face(m,P.x,P.z); if(m.biteW<=0){ m.biteCd=.95; m.atk=m.atk>.5?0:1; if(m.real) m.real.biteT=.6; if(dist<=m.reach+.25) hitT(alphaDmg(m,false),MON.alpha.name,m.body.getWorldPosition(new THREE.Vector3())); } continue; }
+   m.biteCd=(m.biteCd||0)-dt;
+   if(dist>2.5&&dist<5&&m.chCd<=0){ m.windup=1.2; m.chDir=null; cry(m,'wake'); log('Brute Alpha scrapes the floor'); continue; }
+   if(dist<=m.reach){ if(m.biteCd<=0&&S.state==='mission'){ m.biteW=.55; spatialTone(m.g.position,110,.35,'sawtooth',.18,.6); } else face(m,P.x,P.z); continue; } }
+  if(m.kind==='brute'){ const AL=m.kind==='alpha'; m.chCd-=dt;
    if(m.charging){ const stp=(AL?3.8:3.0)*dt; const r115=chargeStep115(m,P,stp,AL); m.chLeft-=stp; m.legs.forEach((l,i)=>l.rotation.x=Math.sin(m.phase*2+i*Math.PI/2)*.9);
     if(r115==='hit'){ hitT(AL?4:3,AL?'Brute Alpha charge':'Brute charge',m.g.position.clone()); skidBack115(m); m.charging=false; m.chCd=AL?5:6; } else if(r115==='stop'||m.chLeft<=0){ m.charging=false; m.chCd=AL?5:6; } continue; }
    if(m.windup>0){ m.windup-=dt; m.mat.emissive.setHex(0x772000); face(m,P.x,P.z); if(m.windup<=0){ m.charging=true; m.chDir=v.clone(); m.chLeft=AL?Math.min(7,dist+2):Math.min(5,dist+1.2); spatialTone(m.g.position,70,.6,'sawtooth',.3,.5); log(AL?'Brute Alpha charges':'Brute charges'); } continue; }
